@@ -1,0 +1,3313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>EcoAcción - Plataforma Ambiental</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --color-primary: #22c55e;
+            --color-primary-dark: #16a34a;
+            --color-primary-light: #86efac;
+            --color-secondary: #10b981;
+            --color-accent: #34d399;
+            --color-bg: #f0fdf4;
+            --color-surface: #ffffff;
+            --color-text: #1f2937;
+            --color-text-light: #6b7280;
+            --color-water: #3b82f6;
+            --color-energy: #f59e0b;
+            --color-waste: #8b5cf6;
+            --color-bio: #059669;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg,#f0fdf4 0%, #dcfce7 100%);
+            color: var(--color-text);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: var(--shadow-lg);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        nav { display: flex; gap: 2rem; }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+        }
+
+        nav a:hover, nav a.active {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        .hero {
+            background: linear-gradient(135deg, rgba(34,197,94,0.1) 0%, rgba(16,185,129,0.1) 100%);
+            padding: 4rem 2rem;
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 { font-size: 3rem; margin-bottom: 1rem; color: var(--color-primary-dark); }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: var(--color-primary-dark);
+            display:flex;
+            align-items:center;
+            gap:0.5rem;
+        }
+
+        .main-content { display: none; }
+        .main-content.active { display:block; animation: fadeIn 0.5s; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(280px,1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            cursor: pointer;
+            border-left: 5px solid var(--color-primary);
+        }
+
+        .info-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+
+        .info-card.water { border-left-color: var(--color-water); }
+        .info-card.energy { border-left-color: var(--color-energy); }
+        .info-card.waste { border-left-color: var(--color-waste); }
+        .info-card.bio { border-left-color: var(--color-bio); }
+
+        .info-card-icon { font-size: 3rem; margin-bottom: 1rem; }
+
+        .info-card h3 { font-size: 1.5rem; margin-bottom: 1rem; color: var(--color-text); }
+
+        .info-card-stat {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--color-primary);
+            margin: 1rem 0;
+        }
+
+        .info-card p { color: var(--color-text-light); margin-bottom: 1rem; }
+
+        .btn {
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display:inline-block;
+            text-decoration:none;
+        }
+
+        .btn:hover { background: var(--color-primary-dark); transform: translateY(-2px); box-shadow: var(--shadow); }
+
+        .btn-secondary { 
+            background: linear-gradient(135deg, #6366f1, #8b5cf6); 
+        }
+        .btn-secondary:hover { 
+            background: linear-gradient(135deg, #8b5cf6, #6366f1); 
+            transform: translateY(-2px); 
+            box-shadow: 0 5px 20px rgba(99,102,241,0.4); 
+        }
+
+        .quiz-container {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .question { margin-bottom: 2rem; }
+        .question h3 { margin-bottom: 1.5rem; color: var(--color-primary-dark); }
+
+        .options { display:flex; flex-direction:column; gap:1rem; }
+
+        .option {
+            background: var(--color-bg);
+            padding:1rem;
+            border-radius:8px;
+            cursor:pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .option:hover { background: var(--color-primary-light); border-color: var(--color-primary); }
+        .option.selected { background: var(--color-primary); color:white; border-color: var(--color-primary-dark); }
+        .option.correct { background:#22c55e; color:white; border-color:#16a34a; }
+        .option.incorrect { background:#ef4444; color:white; border-color:#dc2626; }
+        .option.disabled { pointer-events:none; opacity:0.7; }
+
+        .quiz-result { text-align:center; padding:2rem; }
+        .quiz-result h2 { font-size:2.5rem; color:var(--color-primary); margin-bottom:1rem; }
+        .quiz-result .score { font-size:4rem; font-weight:bold; color:var(--color-primary-dark); margin:1rem 0; }
+
+        .retos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(300px,1fr));
+            gap: 2rem;
+        }
+
+        .reto-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .reto-badge {
+            position:absolute;
+            top:1rem;
+            right:1rem;
+            background: var(--color-primary);
+            color:white;
+            padding:0.25rem 0.75rem;
+            border-radius:20px;
+            font-size:0.8rem;
+            font-weight:bold;
+        }
+
+        .reto-card h3 { font-size:1.3rem; margin-bottom:1rem; color:var(--color-text); }
+        .reto-card .reto-icon { font-size:2.5rem; margin-bottom:1rem; }
+        .reto-progress { margin:1rem 0; }
+        .progress-bar { background: var(--color-bg); height:10px; border-radius:5px; overflow:hidden; margin-top:0.5rem; }
+        .progress-fill { background: linear-gradient(90deg,var(--color-primary),var(--color-accent)); height:100%; transition: width 0.5s; }
+
+        .reto-actions { display:flex; gap:1rem; margin-top:1rem; }
+        .reto-card.completed { background: linear-gradient(135deg, rgba(34,197,94,0.1), rgba(16,185,129,0.1)); border:2px solid var(--color-primary); }
+
+        .profile-card { background: linear-gradient(135deg,var(--color-primary),var(--color-secondary)); color:white; border-radius:15px; padding:2rem; box-shadow:var(--shadow-lg); margin-bottom:2rem; }
+        .profile-header { display:flex; align-items:center; gap:1.5rem; margin-bottom:1.5rem; }
+        .profile-avatar { width:80px; height:80px; border-radius:50%; background:white; display:flex; align-items:center; justify-content:center; font-size:2.5rem; }
+        .profile-info h2 { font-size:1.8rem; }
+        .profile-level { background: rgba(255,255,255,0.2); padding:0.25rem 0.75rem; border-radius:20px; font-size:0.9rem; display:inline-block; margin-top:0.5rem; }
+        .profile-stats { display:grid; grid-template-columns: repeat(auto-fit,minmax(120px,1fr)); gap:1rem; }
+        .profile-stat { text-align:center; background: rgba(255,255,255,0.1); padding:1rem; border-radius:10px; }
+        .profile-stat-number { font-size:2rem; font-weight:bold; }
+        .profile-stat-label { font-size:0.9rem; opacity:0.9; }
+
+        .modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.8); z-index:1000; justify-content:center; align-items:center; }
+        .modal.active { display:flex; }
+        .modal-content { background:white; border-radius:15px; padding:2rem; max-width:800px; max-height:80vh; overflow-y:auto; position:relative; }
+        .modal-close { position:absolute; top:1rem; right:1rem; background: var(--color-text-light); color:white; border:none; width:30px; height:30px; border-radius:50%; cursor:pointer; font-size:1.2rem; }
+
+        .infographic { text-align:center; }
+        .infographic-icon { font-size:5rem; margin: 1rem 0; }
+        .infographic-stat { font-size:3rem; font-weight:bold; color:var(--color-primary); margin:1rem 0; }
+        .infographic-comparison { display:flex; justify-content:space-around; margin:2rem 0; gap:1rem; }
+        .comparison-item { text-align:center; max-width:180px; }
+
+        .topic-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .topic-btn {
+            width: 120px;
+            height: 120px;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.6rem;
+            border-radius: 14px;
+            border: 1px solid rgba(0,0,0,0.06);
+            background: linear-gradient(180deg, #ffffff 0%, #f7faf7 100%);
+            color: var(--color-text);
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.98rem;
+            box-shadow: 0 14px 30px rgba(15,23,42,0.06);
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .topic-btn .topic-icon { font-size: 1.55rem; width: 56px; height: 56px; display:inline-flex; align-items:center; justify-content:center; border-radius: 12px; background: rgba(0,0,0,0.04); transition: background 0.12s, transform 0.12s; flex-shrink: 0; }
+        .topic-btn .topic-label { font-size: 0.85rem; line-height: 1.05; }
+        .topic-btn .topic-check { position: absolute; top: 8px; right: 8px; background: rgba(255,255,255,0.85); color: var(--color-primary-dark); border-radius: 8px; padding: 0.06rem 0.35rem; font-weight: 800; font-size: 0.8rem; box-shadow: 0 6px 12px rgba(0,0,0,0.06); display: none; }
+        .topic-btn.completed .topic-check { display: inline-block; }
+
+        @media (max-width: 900px) { .topic-btn { width: 100px; height: 100px; } .topic-btn .topic-icon { width:48px; height:48px; font-size:1.35rem; } }
+        @media (max-width: 640px) { .topic-btn { width: 84px; height: 84px; } .topic-btn .topic-icon { width:40px; height:40px; font-size:1.15rem; } .topic-btn .topic-label { font-size:0.78rem; } .infographic-comparison { flex-direction: column; gap:1rem; } }
+
+        .mini-badge {
+            opacity: 0;
+            transform: translateY(8px) scale(.98);
+            transition: opacity 300ms ease, transform 300ms cubic-bezier(.2,.8,.2,1);
+            display: inline-flex;
+            align-items:center;
+            justify-content:center;
+            flex-direction:column;
+            width:72px;
+            height:72px;
+            border-radius:10px;
+            margin-right:0.5rem;
+            background: linear-gradient(180deg,#fff 0%, #f7fff7 100%);
+            border: 1px solid rgba(0,0,0,0.04);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.04);
+            font-size: 1.2rem;
+        }
+        .mini-badge.show {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">🌍 EcoAcción</div>
+            <nav>
+                <a href="#" class="nav-link active" data-section="inicio">Inicio</a>
+                <a href="#" class="nav-link" data-section="informacion">Información</a>
+                <a href="#" class="nav-link" data-section="quiz">Quiz</a>
+                <a href="#" class="nav-link" data-section="retos">EcoRetos</a>
+                <a href="#" class="nav-link" data-section="perfil">Mi Perfil</a>
+                <a href="#" class="nav-link" data-section="logros">Logros</a>
+                <a href="#" class="nav-link" data-section="ecoheroes">EcoHéroes</a>
+            </nav>
+            </nav>
+            <button onclick="logout()" style="background:#000303; color:white; border:none; padding:0.5rem 1rem; border-radius:8px; cursor:pointer; font-weight:600; margin-left:auto;">Cerrar Sesión</button>
+        </div>
+    </header>
+
+    <div class="hero" id="heroSection">
+        <h1>🌱 Juntos por un Planeta Sostenible</h1>
+        <p style="font-size: 1.2rem; color:var(--color-text-light);">Aprende, juega y actúa por el medio ambiente</p>
+    </div>
+
+    <div class="container">
+        <!-- Inicio Section -->
+        <div id="inicio" class="main-content active">
+            <h2 class="section-title">🏠 Bienvenido a EcoAcción</h2>
+
+            <h2 class="section-title" style="margin-top:0;">📊 Tu Dashboard Personal</h2>
+            <div class="info-grid" style="margin-bottom:3rem;">
+                <div class="info-card" style="background: linear-gradient(135deg, rgba(34,197,94,0.1), rgba(16,185,129,0.1));">
+                    <div class="info-card-icon">🎯</div>
+                    <h3>Puntos Actuales</h3>
+                    <div class="info-card-stat" id="dashboardPoints">0</div>
+                    <div style="background:var(--color-bg); padding:0.5rem; border-radius:5px; margin-top:1rem;">
+                        <div style="font-size:0.9rem; color:var(--color-text-light); margin-bottom:0.25rem;">Progreso al siguiente nivel</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="levelProgressBar" style="width:0%;"></div>
+                        </div>
+                        <div style="font-size:0.8rem; color:var(--color-text-light); margin-top:0.25rem;"><span id="levelProgressText">0/100 puntos</span></div>
+                    </div>
+                </div>
+
+                <div class="info-card" style="background: linear-gradient(135deg, rgba(59,130,246,0.1), rgba(37,99,235,0.1));">
+                    <div class="info-card-icon">🏆</div>
+                    <h3>Retos Activos</h3>
+                    <div class="info-card-stat"><span id="dashboardRetosCompleted">0</span>/6</div>
+                    <p style="margin-top:1rem;">Completa más retos para ganar puntos y subir de nivel</p>
+                </div>
+
+                <div class="info-card" style="background: linear-gradient(135deg, rgba(245,158,11,0.1), rgba(217,119,6,0.1));">
+                    <div class="info-card-icon">🔥</div>
+                    <h3>Racha Actual</h3>
+                    <div class="info-card-stat" id="dashboardStreak">0</div>
+                    <p style="margin-top:1rem;">días consecutivos activo<br>¡Sigue así para mantener tu racha!</p>
+                </div>
+
+                <div class="info-card" style="background: linear-gradient(135deg, rgba(139,92,246,0.1), rgba(124,58,237,0.1));">
+                    <div class="info-card-icon">📈</div>
+                    <h3>Impacto Total CO₂</h3>
+                    <div class="info-card-stat"><span id="dashboardImpact">0</span> kg</div>
+                    <p style="margin-top:1rem;">CO₂ evitado acumulado</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Información Section (REPLACED EXACTLY PER REQUEST) -->
+        <div id="informacion" class="main-content">
+            <h2 class="section-title">📊 Centro de Información Ambiental</h2>
+            
+            <div class="info-grid">
+                <div class="info-card waste">
+                    <div class="info-card-icon">♻️</div>
+                    <h3>Reciclaje de Plásticos</h3>
+                    <div class="info-card-stat">450+</div>
+                    <p>años tarda el plástico en descomponerse</p>
+                    <p style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--color-primary);">🏆 EcoReto: Recicla 3 Botellas</p>
+                    <button class="btn" onclick="showInfographic('recycling')">Ver Más</button>
+                </div>
+
+                <div class="info-card" style="border-left-color: #3b82f6;">
+                    <div class="info-card-icon">🚶</div>
+                    <h3>Movilidad Sostenible</h3>
+                    <div class="info-card-stat">23%</div>
+                    <p>de emisiones globales provienen del transporte</p>
+                    <p style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--color-primary);">🏆 EcoReto: 5 Días sin Auto</p>
+                    <button class="btn" onclick="showInfographic('mobility')">Ver Más</button>
+                </div>
+
+                <div class="info-card energy">
+                    <div class="info-card-icon">💡</div>
+                    <h3>Ahorro de Energía</h3>
+                    <div class="info-card-stat">30%</div>
+                    <p>ahorro de energía en el hogar es posible</p>
+                    <p style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--color-primary);">🏆 EcoReto: Ahorro de Energía</p>
+                    <button class="btn" onclick="showInfographic('energy')">Ver Más</button>
+                </div>
+
+                <div class="info-card bio">
+                    <div class="info-card-icon">🌳</div>
+                    <h3>Reforestación</h3>
+                    <div class="info-card-stat">10M</div>
+                    <p>hectáreas de bosque perdidas anualmente</p>
+                    <p style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--color-primary);">🏆 EcoReto: Planta un Árbol</p>
+                    <button class="btn" onclick="showInfographic('reforestation')">Ver Más</button>
+                </div>
+
+                <div class="info-card" style="border-left-color: #10b981;">
+                    <div class="info-card-icon">🛍️</div>
+                    <h3>Consumo Responsable</h3>
+                    <div class="info-card-stat">5T</div>
+                    <p>bolsas plásticas usadas por persona al año</p>
+                    <p style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--color-primary);">🏆 EcoReto: Compra Responsable</p>
+                    <button class="btn" onclick="showInfographic('consumption')">Ver Más</button>
+                </div>
+
+                <div class="info-card water">
+                    <div class="info-card-icon">💧</div>
+                    <h3>Conservación del Agua</h3>
+                    <div class="info-card-stat">450L</div>
+                    <p>consumo promedio diario por persona</p>
+                    <p style="margin-top: 0.5rem; font-size: 0.85rem; color: var(--color-primary);">🏆 EcoReto: Ahorro de Agua</p>
+                    <button class="btn" onclick="showInfographic('water')">Ver Más</button>
+                </div>
+
+                <div class="info-card" style="border-left-color: #0ea5e9;">
+                    <div class="info-card-icon">🌊</div>
+                    <h3>Protección de Océanos</h3>
+                    <div class="info-card-stat">8M</div>
+                    <p>toneladas de plástico llegan a océanos anualmente</p>
+                    <button class="btn" onclick="showInfographic('oceans')">Ver Más</button>
+                </div>
+
+                <div class="info-card" style="border-left-color: #ef4444;">
+                    <div class="info-card-icon">🌡️</div>
+                    <h3>Cambio Climático</h3>
+                    <div class="info-card-stat">+1.1°C</div>
+                    <p>aumento de temperatura global desde 1880</p>
+                    <button class="btn" onclick="showInfographic('climate')">Ver Más</button>
+                </div>
+
+                <div class="info-card" style="border-left-color: #06b6d4;">
+                    <div class="info-card-icon">🍃</div>
+                    <h3>Calidad del Aire</h3>
+                    <div class="info-card-stat">7M</div>
+                    <p>muertes anuales por contaminación del aire</p>
+                    <button class="btn" onclick="showInfographic('air')">Ver Más</button>
+                </div>
+
+                <div class="info-card" style="border-left-color: #84cc16;">
+                    <div class="info-card-icon">🌱</div>
+                    <h3>Compostaje y Residuos</h3>
+                    <div class="info-card-stat">30%</div>
+                    <p>de residuos domésticos son compostables</p>
+                    <button class="btn" onclick="showInfographic('composting')">Ver Más</button>
+                </div>
+
+                <div class="info-card" style="border-left-color: #f97316;">
+                    <div class="info-card-icon">🐾</div>
+                    <h3>Biodiversidad y Especies</h3>
+                    <div class="info-card-stat">1M</div>
+                    <p>especies en riesgo de extinción</p>
+                    <button class="btn" onclick="showInfographic('biodiversity')">Ver Más</button>
+                </div>
+
+                <div class="info-card" style="border-left-color: #eab308;">
+                    <div class="info-card-icon">☀️</div>
+                    <h3>Energías Renovables</h3>
+                    <div class="info-card-stat">29%</div>
+                    <p>de electricidad global proviene de renovables</p>
+                    <button class="btn" onclick="showInfographic('renewable')">Ver Más</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Section (restored) -->
+        <div id="quiz" class="main-content">
+            <h2 class="section-title">🎯 Quiz Ambiental</h2>
+
+            <div class="quiz-container" id="quizContainer">
+                <div id="quizTopics" class="topic-grid" style="margin-bottom:1rem;"></div>
+
+                <div id="quizBody">
+                    <div id="quizQuestions"></div>
+
+                    <div id="quizResult" class="quiz-result" style="display:none;">
+                        <h2>🎉 ¡Quiz Completado!</h2>
+                        <div class="score" id="finalScore">0/5</div>
+                        <p id="scoreMessage"></p>
+                        <button class="btn" id="retryQuizBtn">Reintentar Quiz</button>
+                    </div>
+
+                    <div style="margin-top:2rem; text-align:center;">
+                        <button class="btn btn-secondary" id="nextBtn" style="display:none;">Siguiente Pregunta →</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- End Quiz Section -->
+
+        <!-- EcoRetos Section -->
+        <div id="retos" class="main-content">
+            <h2 class="section-title">🏆 EcoRetos Activos</h2>
+            <div class="retos-grid">
+                <div class="reto-card" data-reto="1">
+                    <div class="reto-badge">50 puntos</div>
+                    <div class="reto-icon">♻️</div>
+                    <h3>Recicla 3 Botellas</h3>
+                    <p>Separa y recicla al menos 3 botellas de plástico esta semana.</p>
+                    <div class="reto-progress">
+                        <div style="display:flex; justify-content:space-between; font-size:0.9rem;">
+                            <span>Progreso</span>
+                            <span id="reto1-progress">0/3</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="reto1-bar" style="width:0%"></div>
+                        </div>
+                    </div>
+                    <div class="reto-actions">
+                        <button class="btn" onclick="completeRetoStep(1)">Registrar Completado +1</button>
+                        <button class="btn btn-secondary" onclick="openEvidenceUpload(1)">📸 Subir Evidencia</button>
+                    </div>
+                </div>
+
+                <div class="reto-card" data-reto="2">
+                    <div class="reto-badge">30 puntos</div>
+                    <div class="reto-icon">🚶</div>
+                    <h3>5 Días sin Auto</h3>
+                    <p>Usa transporte público, bicicleta o camina por 5 días.</p>
+                    <div class="reto-progress">
+                        <div style="display:flex; justify-content:space-between; font-size:0.9rem;">
+                            <span>Progreso</span>
+                            <span id="reto2-progress">0/5</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="reto2-bar" style="width:0%"></div>
+                        </div>
+                    </div>
+                    <div class="reto-actions">
+                        <button class="btn" onclick="completeRetoStep(2)">Registrar Completado +1</button>
+                        <button class="btn btn-secondary" onclick="openEvidenceUpload(2)">📸 Subir Evidencia</button>
+                    </div>
+                </div>
+
+                <div class="reto-card" data-reto="3">
+                    <div class="reto-badge">40 puntos</div>
+                    <div class="reto-icon">💡</div>
+                    <h3>Ahorro de Energía</h3>
+                    <p>Apaga luces y aparatos no usados durante 1 semana.</p>
+                    <div class="reto-progress">
+                        <div style="display:flex; justify-content:space-between; font-size:0.9rem;">
+                            <span>Progreso</span>
+                            <span id="reto3-progress">0/7</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="reto3-bar" style="width:0%"></div>
+                        </div>
+                    </div>
+                    <div class="reto-actions">
+                        <button class="btn" onclick="completeRetoStep(3)">Registrar Completado +1</button>
+                        <button class="btn btn-secondary" onclick="openEvidenceUpload(3)">📸 Subir Evidencia</button>
+                    </div>
+                </div>
+
+                <div class="reto-card" data-reto="4">
+                    <div class="reto-badge">60 puntos</div>
+                    <div class="reto-icon">🌳</div>
+                    <h3>Planta un Árbol</h3>
+                    <p>Participa en una jornada de reforestación o planta en tu jardín.</p>
+                    <div class="reto-progress">
+                        <div style="display:flex; justify-content:space-between; font-size:0.9rem;">
+                            <span>Progreso</span>
+                            <span id="reto4-progress">0/1</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="reto4-bar" style="width:0%"></div>
+                        </div>
+                    </div>
+                    <div class="reto-actions">
+                        <button class="btn" onclick="completeRetoStep(4)">Registrar Completado +1</button>
+                        <button class="btn btn-secondary" onclick="openEvidenceUpload(4)">📸 Subir Evidencia</button>
+                    </div>
+                </div>
+
+                <div class="reto-card" data-reto="5">
+                    <div class="reto-badge">35 puntos</div>
+                    <div class="reto-icon">🛍️</div>
+                    <h3>Compra Responsable</h3>
+                    <p>Usa bolsas reutilizables en tus compras durante 10 días.</p>
+                    <div class="reto-progress">
+                        <div style="display:flex; justify-content:space-between; font-size:0.9rem;">
+                            <span>Progreso</span>
+                            <span id="reto5-progress">0/10</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="reto5-bar" style="width:0%"></div>
+                        </div>
+                    </div>
+                    <div class="reto-actions">
+                        <button class="btn" onclick="completeRetoStep(5)">Registrar Completado +1</button>
+                        <button class="btn btn-secondary" onclick="openEvidenceUpload(5)">📸 Subir Evidencia</button>
+                    </div>
+                </div>
+
+                <div class="reto-card" data-reto="6">
+                    <div class="reto-badge">45 puntos</div>
+                    <div class="reto-icon">💧</div>
+                    <h3>Ahorro de Agua</h3>
+                    <p>Reduce tu consumo de agua cerrando grifos durante 1 semana.</p>
+                    <div class="reto-progress">
+                        <div style="display:flex; justify-content:space-between; font-size:0.9rem;">
+                            <span>Progreso</span>
+                            <span id="reto6-progress">0/7</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="reto6-bar" style="width:0%"></div>
+                        </div>
+                    </div>
+                    <div class="reto-actions">
+                        <button class="btn" onclick="completeRetoStep(6)">Registrar Completado +1</button>
+                        <button class="btn btn-secondary" onclick="openEvidenceUpload(6)">📸 Subir Evidencia</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logros Section (restored earlier) -->
+        <div id="logros" class="main-content">
+            <h2 class="section-title">🏅 Centro de Logros</h2>
+
+            <div style="background:white; padding:2rem; border-radius:15px; box-shadow:var(--shadow); margin-bottom:2rem;">
+                <h3 style="margin-bottom:1.5rem; color:var(--color-primary-dark);">🎯 Insignias Disponibles</h3>
+                <p style="color:var(--color-text-light); margin-bottom:1rem;">
+                    Las insignias aparecen BLOQUEADAS al ingresar. Conforme completes retos o realices quizzes, las insignias relacionadas se desbloquearán automáticamente.
+                </p>
+
+                <style>
+                    #logrosGrid {
+                        display: grid;
+                        grid-template-columns: repeat(auto-fill,minmax(260px,1fr));
+                        gap: 1rem;
+                        margin-top: 0.75rem;
+                    }
+                    .badge-card { position: relative; background: linear-gradient(180deg,#ffffff 0%, #fbfff9 100%); border-radius: 12px; padding: 1rem; box-shadow: 0 12px 28px rgba(15,23,42,0.06); transition: transform .18s ease, box-shadow .18s ease; border: 1px solid rgba(0,0,0,0.04); min-height: 110px; display:flex; flex-direction:column; justify-content:space-between; overflow: hidden; }
+                    .badge-card.locked { filter: grayscale(70%) opacity(.7); }
+                    .badge-top { display:flex; gap:0.75rem; align-items:center; }
+                    .badge-icon { width:56px; height:56px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; font-size:1.35rem; background: rgba(0,0,0,0.04); }
+                    .badge-title { font-weight:800; font-size:1rem; color:var(--color-text); }
+                    .badge-desc { font-size:0.88rem; color:var(--color-text-light); margin-top:0.4rem; }
+                    .badge-meta { display:flex; justify-content:space-between; align-items:center; margin-top:0.75rem; }
+                    .badge-status { padding:0.25rem 0.6rem; border-radius:14px; font-weight:800; font-size:0.82rem; color:white; background:var(--color-text-light); }
+                    .badge-unlocked { border: 1px solid rgba(34,197,94,0.12); background: linear-gradient(180deg, rgba(34,197,94,0.08), rgba(255,255,255,0.02)); box-shadow: 0 22px 50px rgba(34,197,94,0.08); transform: translateY(-4px); }
+                    .badge-unlocked .badge-title { color: var(--color-primary-dark); }
+                    .badge-unlocked .badge-status { background: var(--color-primary); color: white; }
+                    .badge-overlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:2rem; color: rgba(0,0,0,0.12); pointer-events:none; border-radius:12px; }
+                </style>
+
+                <div id="logrosGrid" aria-live="polite">
+                    <!-- badge cards defined earlier in conversation (kept same ids/structure) -->
+                    <div class="badge-card locked" data-badge-id="first_challenge">
+                        <div class="badge-top"><div class="badge-icon">🌟</div>
+                        <div><div class="badge-title">Primer Reto</div><div class="badge-desc">Completa cualquier EcoReto para desbloquear esta insignia.</div></div></div>
+                        <div class="badge-meta"><div class="badge-status">BLOQUEADO</div><div style="font-size:0.85rem; color:var(--color-text-light);">Requisito: 1 reto</div></div>
+                        <div class="badge-overlay">🔒</div>
+                    </div>
+
+                    <div class="badge-card locked" data-badge-id="recycler">
+                        <div class="badge-top"><div class="badge-icon">♻️</div>
+                        <div><div class="badge-title">Reciclador</div><div class="badge-desc">Completa el reto "Recicla 3 Botellas".</div></div></div>
+                        <div class="badge-meta"><div class="badge-status">BLOQUEADO</div><div style="font-size:0.85rem; color:var(--color-text-light);">Reto #1</div></div>
+                        <div class="badge-overlay">🔒</div>
+                    </div>
+
+                    <div class="badge-card locked" data-badge-id="student">
+                        <div class="badge-top"><div class="badge-icon">🎓</div>
+                        <div><div class="badge-title">Estudiante</div><div class="badge-desc">Realiza tu primer Quiz para obtenerla.</div></div></div>
+                        <div class="badge-meta"><div class="badge-status">BLOQUEADO</div><div style="font-size:0.85rem; color:var(--color-text-light);">Primer quiz</div></div>
+                        <div class="badge-overlay">🔒</div>
+                    </div>
+
+                    <div class="badge-card locked" data-badge-id="planter">
+                        <div class="badge-top"><div class="badge-icon">🌳</div>
+                        <div><div class="badge-title">Plantador</div><div class="badge-desc">Completa el reto "Planta un Árbol".</div></div></div>
+                        <div class="badge-meta"><div class="badge-status">BLOQUEADO</div><div style="font-size:0.85rem; color:var(--color-text-light);">Reto #4</div></div>
+                        <div class="badge-overlay">🔒</div>
+                    </div>
+
+                    <div class="badge-card locked" data-badge-id="energy_saver">
+                        <div class="badge-top"><div class="badge-icon">⚡</div>
+                        <div><div class="badge-title">Ahorro Energético</div><div class="badge-desc">Completa el reto "Ahorro de Energía".</div></div></div>
+                        <div class="badge-meta"><div class="badge-status">BLOQUEADO</div><div style="font-size:0.85rem; color:var(--color-text-light);">Reto #3</div></div>
+                        <div class="badge-overlay">🔒</div>
+                    </div>
+
+                    <div class="badge-card locked" data-badge-id="shopper">
+                        <div class="badge-top"><div class="badge-icon">🛍️</div>
+                        <div><div class="badge-title">Comprador Responsable</div><div class="badge-desc">Completa el reto "Compra Responsable".</div></div></div>
+                        <div class="badge-meta"><div class="badge-status">BLOQUEADO</div><div style="font-size:0.85rem; color:var(--color-text-light);">Reto #5</div></div>
+                        <div class="badge-overlay">🔒</div>
+                    </div>
+
+                    <div class="badge-card locked" data-badge-id="water_saver">
+                        <div class="badge-top"><div class="badge-icon">💧</div>
+                        <div><div class="badge-title">Ahorrador de Agua</div><div class="badge-desc">Completa el reto "Ahorro de Agua".</div></div></div>
+                        <div class="badge-meta"><div class="badge-status">BLOQUEADO</div><div style="font-size:0.85rem; color:var(--color-text-light);">Reto #6</div></div>
+                        <div class="badge-overlay">🔒</div>
+                    </div>
+
+                    <div class="badge-card locked" data-badge-id="quiz_recycling">
+                        <div class="badge-top"><div class="badge-icon">♻️</div>
+                        <div><div class="badge-title">Quiz: Reciclaje</div><div class="badge-desc">Completa el quiz de Reciclaje (CORRECTAMENTE).</div></div></div>
+                        <div class="badge-meta"><div class="badge-status">BLOQUEADO</div><div style="font-size:0.85rem; color:var(--color-text-light);">Quiz: recycling</div></div>
+                        <div class="badge-overlay">🔒</div>
+                    </div>
+
+                    <div class="badge-card locked" data-badge-id="quiz_mobility">
+                        <div class="badge-top"><div class="badge-icon">🚶</div>
+                        <div><div class="badge-title">Quiz: Movilidad</div><div class="badge-desc">Completa el quiz de Movilidad (CORRECTAMENTE).</div></div></div>
+                        <div class="badge-meta"><div class="badge-status">BLOQUEADO</div><div style="font-size:0.85rem; color:var(--color-text-light);">Quiz: mobility</div></div>
+                        <div class="badge-overlay">🔒</div>
+                    </div>
+
+                    <div class="badge-card locked" data-badge-id="quiz_energy">
+                        <div class="badge-top"><div class="badge-icon">💡</div>
+                        <div><div class="badge-title">Quiz: Energía</div><div class="badge-desc">Completa el quiz de Energía (CORRECTAMENTE).</div></div></div>
+                        <div class="badge-meta"><div class="badge-status">BLOQUEADO</div><div style="font-size:0.85rem; color:var(--color-text-light);">Quiz: energy</div></div>
+                        <div class="badge-overlay">🔒</div>
+                    </div>
+
+                    <div class="badge-card locked" data-badge-id="quiz_reforestation">
+                        <div class="badge-top"><div class="badge-icon">🌳</div>
+                        <div><div class="badge-title">Quiz: Reforestación</div><div class="badge-desc">Completa el quiz de Reforestación (CORRECTAMENTE).</div></div></div>
+                        <div class="badge-meta"><div class="badge-status">BLOQUEADO</div><div style="font-size:0.85rem; color:var(--color-text-light);">Quiz: reforestation</div></div>
+                        <div class="badge-overlay">🔒</div>
+                    </div>
+
+                    <div class="badge-card locked" data-badge-id="quiz_composting">
+                        <div class="badge-top"><div class="badge-icon">🌱</div>
+                        <div><div class="badge-title">Quiz: Compostaje</div><div class="badge-desc">Completa el quiz de Compostaje (CORRECTAMENTE).</div></div></div>
+                        <div class="badge-meta"><div class="badge-status">BLOQUEADO</div><div style="font-size:0.85rem; color:var(--color-text-light);">Quiz: composting</div></div>
+                        <div class="badge-overlay">🔒</div>
+                    </div>
+
+                    <div class="badge-card locked" data-badge-id="quiz_biodiversity">
+                        <div class="badge-top"><div class="badge-icon">🐾</div>
+                        <div><div class="badge-title">Quiz: Biodiversidad</div><div class="badge-desc">Completa el quiz de Biodiversidad (CORRECTAMENTE).</div></div></div>
+                        <div class="badge-meta"><div class="badge-status">BLOQUEADO</div><div style="font-size:0.85rem; color:var(--color-text-light);">Quiz: biodiversity</div></div>
+                        <div class="badge-overlay">🔒</div>
+                    </div>
+
+                    <div class="badge-card locked" data-badge-id="quiz_climate">
+                        <div class="badge-top"><div class="badge-icon">🌡️</div>
+                        <div><div class="badge-title">Quiz: Cambio Climático</div><div class="badge-desc">Completa el quiz de Cambio Climático (CORRECTAMENTE).</div></div></div>
+                        <div class="badge-meta"><div class="badge-status">BLOQUEADO</div><div style="font-size:0.85rem; color:var(--color-text-light);">Quiz: climate</div></div>
+                        <div class="badge-overlay">🔒</div>
+                    </div>
+
+                    <div class="badge-card locked" data-badge-id="quiz_renewable">
+                        <div class="badge-top"><div class="badge-icon">☀️</div>
+                        <div><div class="badge-title">Quiz: Renovables</div><div class="badge-desc">Completa el quiz de Energías Renovables (CORRECTAMENTE).</div></div></div>
+                        <div class="badge-meta"><div class="badge-status">BLOQUEADO</div><div style="font-size:0.85rem; color:var(--color-text-light);">Quiz: renewable</div></div>
+                        <div class="badge-overlay">🔒</div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <!-- EcoHéroes Section -->
+        <div id="ecoheroes" class="main-content">
+            <h2 class="section-title">🌍 EcoHéroes de la Comunidad</h2>
+    
+            <div style="background:white; padding:1.5rem; border-radius:15px; box-shadow:var(--shadow); margin-bottom:2rem;">
+                <p style="color:var(--color-text-light); margin-bottom:1rem;">
+                    Conoce a otros usuarios comprometidos con el medio ambiente. Haz clic en un perfil para ver sus logros y estadísticas.
+                </p>
+                
+                <div style="display:flex; flex-wrap:wrap; gap:1rem; align-items:center; margin-top:1rem;">
+                    <div style="flex:1; min-width:200px;">
+                        <label style="color:var(--color-text); font-weight:500; display:block; margin-bottom:0.5rem;">Buscar por nombre:</label>
+                        <input type="text" id="searchHeroName" placeholder="Escribe un nombre..." style="width:100%; padding:0.5rem 1rem; border-radius:8px; border:1px solid #ddd; font-size:0.9rem;" oninput="loadEcoHeroes()">
+                    </div>
+                    <div style="flex:1; min-width:200px;">
+                        <label style="color:var(--color-text); font-weight:500; display:block; margin-bottom:0.5rem;">Ordenar por:</label>
+                        <select id="sortHeroes" onchange="loadEcoHeroes()" style="width:100%; padding:0.5rem 1rem; border-radius:8px; border:1px solid #ddd; font-size:0.9rem;">
+                            <option value="points">Más Puntos</option>
+                            <option value="level">Nivel Más Alto</option>
+                            <option value="retos">Más Retos Completados</option>
+                            <option value="recent">Más Recientes</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="heroesGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); gap:1.5rem;">
+                <p style="color:#6b7280; text-align:center; grid-column:1/-1;">Cargando EcoHéroes...</p>
+            </div>
+        </div>
+
+        <!-- Perfil Section -->
+        <div id="perfil" class="main-content">
+            <h2 class="section-title">👤 Mi Perfil EcoHéroe</h2>
+            <div class="profile-card">
+                <div class="profile-header">
+                    <div class="profile-avatar" id="userAvatar">🌱</div>
+                    <div class="profile-info">
+                        <h2 id="userName">EcoHéroe</h2>
+                        <div class="profile-level" id="userLevelDisplay">Nivel 1 - Semilla Verde</div>
+                    </div>
+                </div>
+
+                <div class="profile-stats">
+                    <div class="profile-stat">
+                        <div class="profile-stat-number" id="userPoints">0</div>
+                        <div class="profile-stat-label">Puntos Totales</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="profile-stat-number" id="userRetos">0</div>
+                        <div class="profile-stat-label">Retos Completados</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="profile-stat-number" id="userQuizzes">0</div>
+                        <div class="profile-stat-label">Quizzes Realizados</div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="background:white; padding:2rem; border-radius:15px; box-shadow:var(--shadow); margin-bottom:2rem;">
+                <h3 style="margin-bottom:1.5rem; color:var(--color-primary-dark);">🏅 Tus Insignias</h3>
+                <p style="color:var(--color-text-light); margin-bottom:1.5rem;">
+                    Has desbloqueado <strong id="badgesUnlocked">0</strong> de <strong id="badgesTotal">0</strong> insignias.
+                    <a href="#" onclick="navigateToSection('logros'); return false;" style="color:var(--color-primary); font-weight:500;">Ver todas las insignias →</a>
+                </p>
+
+                <div id="miniBadges" style="display:flex; gap:1rem; flex-wrap:wrap; align-items:flex-start;"></div>
+            </div>
+            <div style="background:white; padding:2rem; border-radius:15px; box-shadow:var(--shadow); margin-bottom:2rem;">
+                <h3 style="margin-bottom:1.5rem; color:var(--color-primary-dark);">📸 Mis Evidencias</h3>
+                <div id="evidenciasGallery" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:1.5rem;">
+                    <p style="color:#6b7280; text-align:center; grid-column:1/-1;">Aún no has subido evidencias. Completa retos y sube fotos de tus acciones.</p>
+                </div>
+            </div>
+
+            <div style="background:white; padding:2rem; border-radius:15px; box-shadow:var(--shadow);">
+                <h3 style="margin-bottom:1.5rem; color:var(--color-primary-dark);">📈 Tu Impacto Ambiental</h3>
+                <div style="display:grid; gap:1.5rem;">
+                    <div style="padding:1rem; background: rgba(34,197,94,0.1); border-radius:8px; border-left:4px solid var(--color-primary);">
+                        <div style="font-weight:bold; margin-bottom:0.5rem;">♻️ Reciclaje</div>
+                        <div style="color:var(--color-text-light);">Has reciclado el equivalente a <strong id="impactBottles">0 botellas plásticas</strong></div>
+                    </div>
+                    <div style="padding:1rem; background: rgba(59,130,246,0.1); border-radius:8px; border-left:4px solid var(--color-water);">
+                        <div style="font-weight:bold; margin-bottom:0.5rem;">💧 Agua</div>
+                        <div style="color:var(--color-text-light);">Has ahorrado aproximadamente <strong id="impactWater">0 litros de agua</strong></div>
+                    </div>
+                    <div style="padding:1rem; background: rgba(245,158,11,0.1); border-radius:8px; border-left:4px solid var(--color-energy);">
+                        <div style="font-weight:bold; margin-bottom:0.5rem;">⚡ Energía</div>
+                        <div style="color:var(--color-text-light);">Tu ahorro equivale a <strong id="impactEnergy">0 kWh de energía</strong></div>
+                    </div>
+                    <div style="padding:1rem; background: rgba(16,185,129,0.1); border-radius:8px; border-left:4px solid var(--color-bio);">
+                        <div style="font-weight:bold; margin-bottom:0.5rem;">🌍 Carbono</div>
+                        <div style="color:var(--color-text-light);">Has evitado <strong id="impactCO2">0 kg de CO₂</strong> a la atmósfera</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">×</button>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <div id="registerModal" class="modal auth-modal">
+      <div class="modal-content">
+        <button class="modal-close" onclick="closeRegisterModal()">×</button>
+        <h3 style="color:var(--color-primary-dark); margin-bottom:0.5rem;">Registrarse</h3>
+        <form id="registerForm">
+          <input name="name" placeholder="Nombre" required />
+          <input name="email" type="email" placeholder="Correo electrónico" required />
+          <input name="password" type="password" placeholder="Contraseña" required />
+          <button class="btn" type="submit">Crear cuenta</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="loginModal" class="modal auth-modal">
+      <div class="modal-content">
+        <button class="modal-close" onclick="closeLoginModal()">×</button>
+        <h3 style="color:var(--color-primary-dark); margin-bottom:0.5rem;">Iniciar sesión</h3>
+        <form id="loginForm">
+          <input name="email" type="email" placeholder="Correo electrónico" required />
+          <input name="password" type="password" placeholder="Contraseña" required />
+          <button class="btn" type="submit">Entrar</button>
+        </form>
+      </div>
+    </div>
+    <!-- Modal de Evidencia -->
+    <div id="evidenceModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:10000; align-items:center; justify-content:center;">
+        <div style="background:white; padding:2rem; border-radius:15px; max-width:500px; width:90%; box-shadow:0 10px 50px rgba(0,0,0,0.3);">
+            <h3 style="margin-bottom:1.5rem; color:var(--color-primary-dark);">Subir Evidencia</h3>
+            <p id="evidenceRetoName" style="margin-bottom:1rem; color:var(--color-text); font-weight:500;"></p>
+            
+            <input type="file" id="evidenceFileInput" accept="image/*" style="margin-bottom:1rem; width:100%; padding:0.75rem; border:2px dashed var(--color-primary); border-radius:10px; cursor:pointer;">
+            
+            <textarea id="evidenceDescription" placeholder="Describe tu acción ambiental..." style="width:100%; min-height:100px; padding:1rem; border:1px solid #ddd; border-radius:10px; margin-bottom:1rem; font-family:inherit; resize:vertical;"></textarea>
+            
+            <div style="display:flex; gap:1rem;">
+                <button class="btn" onclick="uploadEvidence()">Subir Evidencia</button>
+                <button class="btn" onclick="closeEvidenceModal()" style="background:#6b7280;">Cancelar</button>
+            </div>
+            
+            <div id="uploadProgress" style="display:none; margin-top:1rem;">
+                <div style="background:#f3f4f6; height:10px; border-radius:5px; overflow:hidden;">
+                    <div id="uploadProgressBar" style="background:var(--color-primary); height:100%; width:0%; transition:width 0.3s;"></div>
+                </div>
+                <p style="text-align:center; margin-top:0.5rem; font-size:0.9rem; color:var(--color-text);">Subiendo...</p>
+            </div>
+        </div>
+    </div>
+    <!-- Modal de Perfil de Usuario -->
+    <div id="userProfileModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:10000; align-items:center; justify-content:center; overflow-y:auto; padding:2rem;">
+        <div style="background:white; padding:2rem; border-radius:15px; max-width:800px; width:90%; box-shadow:0 10px 50px rgba(0,0,0,0.3); max-height:90vh; overflow-y:auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2rem;">
+                <h2 style="color:var(--color-primary-dark); margin:0;">Perfil de EcoHéroe</h2>
+                <button onclick="closeUserProfileModal()" style="background:none; border:none; font-size:2rem; cursor:pointer; color:var(--color-text-light);">&times;</button>
+            </div>
+            
+            <div id="userProfileContent">
+
+            <!-- El contenido se cargará dinámicamente -->    
+            </div>
+        </div>
+    </div>
+
+    <script>
+    const SUPABASE_URL = 'https://exvqunlzdsczpqeoirah.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV4dnF1bmx6ZHNjenBxZW9pcmFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjI1NTYwOTksImV4cCI6MjA3ODEzMjA5OX0.Ygn-MjhSrLjsagR91w16mkUV57Di0jH3G7N5-TibtX8';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let currentUserId = null;
+    
+    
+    async function initUser() {
+        let userId = localStorage.getItem('eco_user_id');
+        if (!userId) {
+            userId = 'user_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+            localStorage.setItem('eco_user_id', userId);
+        }
+        currentUserId = userId;
+    
+        // Intentar obtener el usuario
+        const { data, error } = await supabaseClient
+            .from('users')
+            .select('*')
+            .eq('id', userId);
+    
+        // Si no existe el usuario (array vacío o error), crearlo
+        if (!data || data.length === 0 || error) {
+            const { error: insertError } = await supabaseClient.from('users').insert([{
+                id: userId,
+                name: 'EcoHéroe',
+                points: 0,
+                level: 1,
+                quizzes_completed: 0,
+                environmental_impact: {"bottles":0,"waterLiters":0,"energyKwh":0,"co2Kg":0},
+                streak_data: {"currentStreak":0,"lastActiveDate":null},
+                quizzes_progress: {}
+            }]);
+        
+            if (!insertError) {
+                console.log('[v0] Usuario creado exitosamente');
+            }
+        }
+    
+        await loadFromSupabase();
+    }
+    function loadBadgesState() {
+        try {
+            const raw = localStorage.getItem('eco_badges_v1');
+            return raw ? JSON.parse(raw) : {};
+        } catch(e) {
+            return {};
+        }
+    }
+    // Guardar todos los datos en Supabase
+    async function saveToSupabase() {
+        if (!currentUserId) return;
+        const userPoints = safeParseInt(document.getElementById('userPoints')?.textContent || '0', 0);
+        const userLevel = safeParseInt(document.getElementById('userLevel')?.textContent || '1', 1);
+        
+        await supabaseClient
+        .from('users')
+        .update({
+            points: userPoints,
+            level: userLevel,
+            quizzes_completed: window.quizzesCompletedTotal || 0,
+            environmental_impact: environmentalImpact,
+            streak_data: streakData,
+            quizzes_progress: window.quizzesProgress || {},
+            unlocked_badges: loadBadgesState(),
+            updated_at: new Date().toISOString()
+        })
+        .eq('id', currentUserId);
+    }
+    
+    // Cargar todos los datos desde Supabase
+    async function loadFromSupabase() {
+        if (!currentUserId) return;
+        const { data: user } = await supabaseClient
+        .from('users')
+        .select('*')
+        .eq('id', currentUserId)
+        .single();
+        
+        
+        if (user) {
+             // Actualizar puntos y nivel
+            const up = document.getElementById('userPoints');
+            const dp = document.getElementById('dashboardPoints');
+            const ul = document.getElementById('userLevel');
+            if (up) up.textContent = user.points || 0;
+            if (dp) dp.textContent = user.points || 0;
+            if (ul) ul.textContent = user.level || 1;
+            
+             // Actualizar quizzes completados
+            window.quizzesCompletedTotal = user.quizzes_completed || 0;
+            const uq = document.getElementById('userQuizzes');
+            if (uq) uq.textContent = window.quizzesCompletedTotal;
+            
+            
+            // Cargar progreso de quizzes
+            if (user.quizzes_progress) {
+                window.quizzesProgress = user.quizzes_progress;
+            }
+            
+            // Cargar impacto ambiental
+            if (user.environmental_impact) {
+                environmentalImpact = user.environmental_impact;
+                const b = document.getElementById('impactBottles');
+                const w = document.getElementById('impactWater');
+                const e = document.getElementById('impactEnergy');
+                const c = document.getElementById('impactCO2');
+                if (b) b.textContent = `${environmentalImpact.bottles} botellas plásticas`;
+                if (w) w.textContent = `${environmentalImpact.waterLiters} litros de agua`;
+                if (e) e.textContent = `${environmentalImpact.energyKwh} kWh de energía`;
+                if (c) c.textContent = `${(environmentalImpact.co2Kg || 0).toFixed(1)} kg de CO₂`;
+            }
+            
+            // Cargar racha
+            if (user.streak_data) {
+                streakData = user.streak_data;
+                const el = document.getElementById('dashboardStreak');
+                if (el) el.textContent = streakData.currentStreak || 0;
+            }
+        }
+        
+        // Cargar retos desde Supabase
+        await loadRetosFromSupabase();
+        
+        // Re-renderizar quizzes para mostrar los checks
+        renderQuizTopics();
+        
+        // Actualizar estadísticas del dashboard y perfil
+        updateDashboardStats();
+        // Cargar evidencias
+        await loadEvidencias();
+    }
+    
+    // Guardar un reto específico en Supabase
+    async function saveRetoToSupabase(retoId) {
+        if (!currentUserId || !retosData[retoId]) return;
+        
+        const reto = retosData[retoId];
+        await supabaseClient
+        .from('user_retos')
+        .upsert({
+            user_id: currentUserId,
+            reto_id: retoId,
+            current_progress: reto.current,
+            total_required: reto.total,
+            completed: reto.current >= reto.total,
+            last_completed_date: reto.lastCompletedDate,
+            cycles_completed: reto.cyclesCompleted || 0,
+            updated_at: new Date().toISOString()
+        }, { onConflict: 'user_id,reto_id' });
+    }
+    
+    // Cargar todos los retos desde Supabase
+    async function loadRetosFromSupabase() {
+        if (!currentUserId) return;
+        
+        const { data: retos } = await supabaseClient
+        .from('user_retos')
+        .select('*')
+        .eq('user_id', currentUserId);
+        
+        if (retos && retos.length > 0) {
+            retos.forEach(reto => {
+                if (retosData[reto.reto_id]) {
+                    retosData[reto.reto_id].current = reto.current_progress;
+                    retosData[reto.reto_id].lastCompletedDate = reto.last_completed_date;
+                    retosData[reto.reto_id].cyclesCompleted = reto.cycles_completed || 0;
+                    const progressText = document.getElementById(`reto${reto.reto_id}-progress`);
+                    const progressBar = document.getElementById(`reto${reto.reto_id}-bar`);
+                    if (progressText) progressText.textContent = `${reto.current_progress}/${reto.total_required}`;  
+                    if (progressBar) progressBar.style.width = `${(reto.current_progress / reto.total_required) * 100}%`;
+                    if (reto.completed) {
+                        const card = document.querySelector(`.reto-card[data-reto="${reto.reto_id}"]`);
+                        if (card) {
+                            card.classList.add('completed');
+                            const btn = card.querySelector('.btn');
+                            if (btn) {
+                                btn.textContent = 'Ciclo ' + (reto.cycles_completed || 1) + ' Completado';
+                                btn.disabled = false;
+                                btn.style.opacity = '0.8';
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    }
+// ==================== FIN SUPABASE CONFIGURATION ====================
+        /* ------------------------------
+           App state & helper functions
+           ------------------------------ */
+        const STORAGE_APP = 'eco_app_state';
+        const STORAGE_BADGES = 'eco_badges_v1';
+
+        let environmentalImpact = { bottles:0, waterLiters:0, energyKwh:0, co2Kg:0 };
+        let streakData = { currentStreak:0, lastActiveDate:null };
+        window.quizzesProgress = window.quizzesProgress || {};
+        window.quizzesCompletedTotal = window.quizzesCompletedTotal || 0;
+
+        const retosData = {
+            1: { current:0, total:3, points:50, impactPerStep:{ bottles:1, co2Kg:0.17 }, lastCompletedDate: null, cyclesCompleted: 0 },
+            2: { current:0, total:5, points:30, impactPerStep:{ co2Kg:3 }, lastCompletedDate: null, cyclesCompleted: 0 },
+            3: { current:0, total:7, points:40, impactPerStep:{ energyKwh:3, co2Kg:1 }, lastCompletedDate: null, cyclesCompleted: 0 },
+            4: { current:0, total:1, points:60, impactPerStep:{ co2Kg:20 }, lastCompletedDate: null, cyclesCompleted: 0 },
+            5: { current:0, total:10, points:35, impactPerStep:{ bottles:0.2, co2Kg:0.1 }, lastCompletedDate: null, cyclesCompleted: 0 },
+            6: { current:0, total:7, points:45, impactPerStep:{ waterLiters:20, co2Kg:0.29 }, lastCompletedDate: null, cyclesCompleted: 0 }
+        };
+
+        function safeParseInt(x, fallback=0) {
+            const n = parseInt(x);
+            return isNaN(n) ? fallback : n;
+        }
+
+        function loadAppState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_APP);
+                if (!raw) return;
+                const state = JSON.parse(raw);
+                if (state.environmentalImpact) {
+                    environmentalImpact = Object.assign(environmentalImpact, state.environmentalImpact);
+                    const b = document.getElementById('impactBottles');
+                    const w = document.getElementById('impactWater');
+                    const e = document.getElementById('impactEnergy');
+                    const c = document.getElementById('impactCO2');
+                    if (b) b.textContent = `${environmentalImpact.bottles} botellas plásticas`;
+                    if (w) w.textContent = `${environmentalImpact.waterLiters} litros de agua`;
+                    if (e) e.textContent = `${environmentalImpact.energyKwh} kWh de energía`;
+                    if (c) c.textContent = `${(environmentalImpact.co2Kg || 0).toFixed(1)} kg de CO₂`;
+                }
+                if (state.retosData) {
+                    for (let id in state.retosData) {
+                        if (retosData[id]) {
+                            retosData[id].current = safeParseInt(state.retosData[id].current, retosData[id].current);
+                            retosData[id].lastCompletedDate = state.retosData[id].lastCompletedDate || null;
+                            retosData[id].cyclesCompleted = state.retosData[id].cyclesCompleted || 0;
+                            
+                            const progressText = document.getElementById(`reto${id}-progress`);
+                            const progressBar = document.getElementById(`reto${id}-bar`);
+                            if (progressText) progressText.textContent = `${retosData[id].current}/${retosData[id].total}`;
+                            if (progressBar && retosData[id].total) progressBar.style.width = `${(retosData[id].current / retosData[id].total) * 100}%`;
+                            if (retosData[id].current >= retosData[id].total) {
+                                const card = document.querySelector(`.reto-card[data-reto="${id}"]`);
+                                if (card) {
+                                    card.classList.add('completed');
+                                    const btn = card.querySelector('.btn');
+                                    if (btn){ 
+                                        btn.textContent = 'Ciclo ' + (retosData[id].cyclesCompleted || 1) + ' Completado'; 
+                                        btn.disabled = false; 
+                                        btn.style.opacity = '0.8'; 
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                if (state.streakData) {
+                    streakData = Object.assign(streakData, state.streakData);
+                    const el = document.getElementById('dashboardStreak');
+                    if (el) el.textContent = streakData.currentStreak || 0;
+                }
+                if (typeof state.quizzesCompletedTotal === 'number') {
+                    window.quizzesCompletedTotal = state.quizzesCompletedTotal;
+                    const uq = document.getElementById('userQuizzes');
+                    if (uq) uq.textContent = window.quizzesCompletedTotal;
+                }
+                if (typeof state.userPoints === 'number') {
+                    const up = document.getElementById('userPoints');
+                    const dp = document.getElementById('dashboardPoints');
+                    if (up) up.textContent = state.userPoints;
+                    if (dp) dp.textContent = state.userPoints;
+                    updateUserLevel(state.userPoints);
+                }
+                if (state.userName) {
+                    const un = document.getElementById('userName');
+                    if (un) un.textContent = state.userName;
+                }
+                if (state.userName) {
+                     const un = document.getElementById('userName');
+                     if (un) un.textContent = state.userName;
+                    }
+                    // <CHANGE> Cargar fechas de última subida de evidencia por reto
+                    if (state.lastEvidenceUploadDates) {
+                        lastEvidenceUploadDates = state.lastEvidenceUploadDates;
+                    }
+            } catch (e) {
+                console.warn('Error loading app state', e);
+            }
+        }
+
+        function saveAppState() {
+            try {
+                const existingRaw = localStorage.getItem(STORAGE_APP);
+                let existing = {};
+                try { existing = existingRaw ? JSON.parse(existingRaw) : {}; } catch(e){ existing = {}; }
+                const toSave = Object.assign({}, existing, {
+                    environmentalImpact,
+                    retosData: (function(){ 
+                        const r = {}; 
+                        for (let id in retosData) {
+                            r[id] = { 
+                                current: retosData[id].current, 
+                                total: retosData[id].total,
+                                lastCompletedDate: retosData[id].lastCompletedDate,
+                                cyclesCompleted: retosData[id].cyclesCompleted || 0
+                            }; 
+                        }
+                        return r; 
+                    })(),
+                    lastEvidenceUploadDates, // <CHANGE> Guardar fechas de subida de evidencia
+                    quizzesProgress: window.quizzesProgress || {},
+                    quizzesCompletedTotal: window.quizzesCompletedTotal || 0,
+                    streakData,
+                    userPoints: safeParseInt(document.getElementById('userPoints')?.textContent || '0', 0),
+                    userName: document.getElementById('userName')?.textContent || 'EcoHéroe'
+                });
+                localStorage.setItem(STORAGE_APP, JSON.stringify(toSave));
+            } catch (e) {
+                console.warn('Error saving app state', e);
+            }
+        }
+
+        // Navigation wiring
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function(e){
+                e.preventDefault();
+                const section = this.getAttribute('data-section');
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+                document.querySelectorAll('.main-content').forEach(s => s.classList.remove('active'));
+                const el = document.getElementById(section);
+                if (el) el.classList.add('active');
+                document.getElementById('heroSection').style.display = (section === 'inicio') ? 'block' : 'none';
+                if (section === 'ecoheroes') {
+                    loadEcoHeroes();
+                }
+            });
+        });
+
+        function navigateToSection(section) {
+            const el = document.querySelector(`.nav-link[data-section="${section}"]`);
+            if (el) el.click();
+        }
+
+        // showInfographic (REPLACED BLOCK - user provided)
+        function showInfographic(type) {
+            const modal = document.getElementById('modal');
+            const modalBody = document.getElementById('modalBody');
+            
+            let content = '';
+            
+            switch(type) {
+                case 'recycling':
+                    content = `
+                        <div class="infographic">
+                            <h2 style="color: var(--color-waste); margin-bottom: 1rem;">♻️ Reciclaje de Plásticos</h2>
+                            <div style="background: rgba(139, 92, 246, 0.1); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                                <strong>🏆 EcoReto Relacionado:</strong> Recicla 3 Botellas
+                            </div>
+                            <div class="infographic-icon">♻️</div>
+                            <div class="infographic-stat">450+ años</div>
+                            <p>Tiempo de descomposición del plástico</p>
+                            
+                            <h3 style="margin: 2rem 0 1rem; color: var(--color-primary-dark);">Tiempo de Descomposición</h3>
+                            <div style="text-align: left; margin: 1rem 0;">
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(34, 197, 94, 0.1); border-radius: 5px;">
+                                    🍎 <strong>Orgánico:</strong> 2-4 semanas
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(34, 197, 94, 0.2); border-radius: 5px;">
+                                    📄 <strong>Papel:</strong> 2-5 meses
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(245, 158, 11, 0.2); border-radius: 5px;">
+                                    🥤 <strong>Aluminio:</strong> 200-500 años
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(239, 68, 68, 0.2); border-radius: 5px;">
+                                    🧴 <strong>Plástico:</strong> 450+ años
+                                </div>
+                            </div>
+                            
+                            <h3 style="margin: 2rem 0 1rem; color: var(--color-primary-dark);">Beneficios del Reciclaje</h3>
+                            <div style="text-align: left; margin: 1rem 0;">
+                                <div style="margin: 1rem 0;">♻️ <strong>1 botella reciclada:</strong> Ahorra 0.5 kg CO₂</div>
+                                <div style="margin: 1rem 0;">🌳 <strong>1 ton papel reciclado:</strong> Salva 17 árboles</div>
+                                <div style="margin: 1rem 0;">⚡ <strong>1 lata reciclada:</strong> Energía para 3h de TV</div>
+                            </div>
+                            
+                            <div style="background: rgba(139, 92, 246, 0.1); padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                                <strong>💡 Tip:</strong> Separa tus residuos en casa: orgánicos, plásticos, papel y vidrio.
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'mobility':
+                    content = `
+                        <div class="infographic">
+                            <h2 style="color: #3b82f6; margin-bottom: 1rem;">🚶 Movilidad Sostenible</h2>
+                            <div style="background: rgba(59, 130, 246, 0.1); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                                <strong>🏆 EcoReto Relacionado:</strong> 5 Días sin Auto
+                            </div>
+                            <div class="infographic-icon">🚶</div>
+                            <div class="infographic-stat">23%</div>
+                            <p>De las emisiones globales provienen del transporte</p>
+                            
+                            <h3 style="margin: 2rem 0 1rem; color: var(--color-primary-dark);">Emisiones de CO₂ por Transporte</h3>
+                            <div class="infographic-comparison">
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">🚗</div>
+                                    <strong>Auto Personal</strong>
+                                    <p>192 g CO₂/km</p>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">🚌</div>
+                                    <strong>Autobús</strong>
+                                    <p>89 g CO₂/km</p>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">🚲</div>
+                                    <strong>Bicicleta</strong>
+                                    <p>0 g CO₂/km</p>
+                                </div>
+                            </div>
+                            
+                            <h3 style="margin: 2rem 0 1rem; color: var(--color-primary-dark);">Beneficios de Movilidad Sostenible</h3>
+                            <div style="text-align: left; margin: 1rem 0;">
+                                <div style="margin: 1rem 0;">🌍 <strong>1 día sin auto:</strong> Evita 3 kg CO₂</div>
+                                <div style="margin: 1rem 0;">💰 <strong>Ahorro económico:</strong> Menos gasolina y mantenimiento</div>
+                                <div style="margin: 1rem 0;">💪 <strong>Salud:</strong> Ejercicio y menos estrés</div>
+                                <div style="margin: 1rem 0;">🏙️ <strong>Menos congestión:</strong> Ciudades más vivibles</div>
+                            </div>
+                            
+                            <div style="background: rgba(59, 130, 246, 0.1); padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                                <strong>💡 Tip:</strong> Caminar o andar en bici 30 min al día reduce tu huella de carbono significativamente.
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'energy':
+                    content = `
+                        <div class="infographic">
+                            <h2 style="color: var(--color-energy); margin-bottom: 1rem;">💡 Ahorro de Energía en el Hogar</h2>
+                            <div style="background: rgba(245, 158, 11, 0.1); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                                <strong>🏆 EcoReto Relacionado:</strong> Ahorro de Energía
+                            </div>
+                            <div class="infographic-icon">💡</div>
+                            <div class="infographic-stat">30%</div>
+                            <p>Ahorro de energía en el hogar es posible</p>
+                            
+                            <h3 style="margin: 2rem 0 1rem; color: var(--color-primary-dark);">Consumo de Energía en el Hogar</h3>
+                            <div style="text-align: left; margin: 1rem 0;">
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(245, 158, 11, 0.1); border-radius: 5px;">
+                                    ❄️ <strong>Refrigerador:</strong> 30% del consumo
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(245, 158, 11, 0.15); border-radius: 5px;">
+                                    🌡️ <strong>Calefacción/AC:</strong> 25% del consumo
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(245, 158, 11, 0.2); border-radius: 5px;">
+                                    💡 <strong>Iluminación:</strong> 15% del consumo
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(245, 158, 11, 0.25); border-radius: 5px;">
+                                    📺 <strong>Electrónicos:</strong> 20% del consumo
+                                </div>
+                            </div>
+                            
+                            <h3 style="margin: 2rem 0 1rem; color: var(--color-primary-dark);">Tips de Ahorro</h3>
+                            <div style="text-align: left; margin: 1rem 0;">
+                                <div style="margin: 1rem 0;">💡 <strong>LED:</strong> Ahorra 80% vs. incandescente</div>
+                                <div style="margin: 1rem 0;">🔌 <strong>Desconectar:</strong> Evita consumo fantasma (10%)</div>
+                                <div style="margin: 1rem 0;">🌡️ <strong>Termostato:</strong> 1°C menos = 7% ahorro</div>
+                                <div style="margin: 1rem 0;">⚡ <strong>1 día de ahorro:</strong> 3 kWh, 1 kg CO₂ evitado</div>
+                            </div>
+                            
+                            <div style="background: rgba(245, 158, 11, 0.1); padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                                <strong>💡 Tip:</strong> Apagar luces al salir de una habitación puede ahorrar 50 kWh al mes.
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'reforestation':
+                    content = `
+                        <div class="infographic">
+                            <h2 style="color: var(--color-bio); margin-bottom: 1rem;">🌳 Reforestación y Árboles</h2>
+                            <div style="background: rgba(5, 150, 105, 0.1); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                                <strong>🏆 EcoReto Relacionado:</strong> Planta un Árbol
+                            </div>
+                            <div class="infographic-icon">🌳</div>
+                            <div class="infographic-stat">10M</div>
+                            <p>Hectáreas de bosque perdidas anualmente</p>
+                            
+                            <h3 style="margin: 2rem 0 1rem; color: var(--color-primary-dark);">Beneficios de un Árbol</h3>
+                            <div class="infographic-comparison">
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">🌍</div>
+                                    <strong>20 kg</strong>
+                                    <p>CO₂ absorbido/año</p>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">💨</div>
+                                    <strong>118 kg</strong>
+                                    <p>O₂ producido/año</p>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">🏠</div>
+                                    <strong>4 personas</strong>
+                                    <p>Oxígeno para respirar</p>
+                                </div>
+                            </div>
+                            
+                            <h3 style="margin: 2rem 0 1rem; color: var(--color-primary-dark);">Importancia de los Bosques</h3>
+                            <div style="text-align: left; margin: 1rem 0;">
+                                <div style="margin: 1rem 0;">🌿 <strong>Biodiversidad:</strong> Hogar del 80% especies terrestres</div>
+                                <div style="margin: 1rem 0;">💧 <strong>Ciclo del agua:</strong> Regulan lluvias y caudales</div>
+                                <div style="margin: 1rem 0;">🌡️ <strong>Clima:</strong> Absorben 2.6 mil millones ton CO₂/año</div>
+                                <div style="margin: 1rem 0;">👥 <strong>Comunidades:</strong> 1.6 mil millones dependen de ellos</div>
+                            </div>
+                            
+                            <div style="background: rgba(5, 150, 105, 0.1); padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                                <strong>💡 Tip:</strong> Plantar árboles nativos ayuda a restaurar ecosistemas locales.
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'consumption':
+                    content = `
+                        <div class="infographic">
+                            <h2 style="color: #10b981; margin-bottom: 1rem;">🛍️ Consumo Responsable</h2>
+                            <div style="background: rgba(16, 185, 129, 0.1); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                                <strong>🏆 EcoReto Relacionado:</strong> Compra Responsable
+                            </div>
+                            <div class="infographic-icon">🛍️</div>
+                            <div class="infographic-stat">5 Trillones</div>
+                            <p>Bolsas plásticas usadas mundialmente al año</p>
+                            
+                            <h3 style="margin: 2rem 0 1rem; color: var(--color-primary-dark);">Impacto de Bolsas Plásticas</h3>
+                            <div style="text-align: left; margin: 1rem 0;">
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(16, 185, 129, 0.1); border-radius: 5px;">
+                                    ⏱️ <strong>Uso promedio:</strong> 12 minutos
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(16, 185, 129, 0.15); border-radius: 5px;">
+                                    🗓️ <strong>Descomposición:</strong> 100-400 años
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(16, 185, 129, 0.2); border-radius: 5px;">
+                                    🌊 <strong>Océanos:</strong> 100,000 animales marinos mueren/año
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(16, 185, 129, 0.25); border-radius: 5px;">
+                                    ⛽ <strong>Producción:</strong> Requiere petróleo y energía
+                                </div>
+                            </div>
+                            
+                            <h3 style="margin: 2rem 0 1rem; color: var(--color-primary-dark);">Alternativas Sostenibles</h3>
+                            <div class="infographic-comparison">
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">🎒</div>
+                                    <strong>Bolsa Tela</strong>
+                                    <p>Reutilizable 100+ veces</p>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">📦</div>
+                                    <strong>Empaques Bio</strong>
+                                    <p>Biodegradables</p>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">♻️</div>
+                                    <strong>Productos Locales</strong>
+                                    <p>Menos huella carbono</p>
+                                </div>
+                            </div>
+                            
+                            <div style="background: rgba(16, 185, 129, 0.1); padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                                <strong>💡 Tip:</strong> Una bolsa reutilizable evita el uso de 170 bolsas plásticas al año.
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'water':
+                    content = `
+                        <div class="infographic">
+                            <h2 style="color: var(--color-water); margin-bottom: 1rem;">💧 Conservación del Agua</h2>
+                            <div style="background: rgba(59, 130, 246, 0.1); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                                <strong>🏆 EcoReto Relacionado:</strong> Ahorro de Agua
+                            </div>
+                            <div class="infographic-icon">💧</div>
+                            <div class="infographic-stat">450 litros</div>
+                            <p>Consumo promedio diario por persona</p>
+                            
+                            <h3 style="margin: 2rem 0 1rem; color: var(--color-primary-dark);">Comparativa de Consumo</h3>
+                            <div class="infographic-comparison">
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">🚿</div>
+                                    <strong>Ducha 10 min</strong>
+                                    <p>200 L</p>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">🚽</div>
+                                    <strong>Inodoro</strong>
+                                    <p>10 L/descarga</p>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">🚰</div>
+                                    <strong>Lavado manos</strong>
+                                    <p>2 L/minuto</p>
+                                </div>
+                            </div>
+                            
+                            <div style="background: rgba(59, 130, 246, 0.1); padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                                <strong>💡 Tip:</strong> Cerrando el grifo al cepillarte los dientes ahorras 12 litros por día.
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'oceans':
+                    content = `
+                        <div class="infographic">
+                            <h2 style="color: #0ea5e9; margin-bottom: 1rem;">🌊 Protección de Océanos</h2>
+                            <div class="infographic-icon">🌊</div>
+                            <div class="infographic-stat">8 Millones</div>
+                            <p>Toneladas de plástico llegan a océanos cada año</p>
+                            
+                            <h3 style="margin: 2rem 0 1rem; color: var(--color-primary-dark);">Impacto en la Vida Marina</h3>
+                            <div style="text-align: left; margin: 1rem 0;">
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(14, 165, 233, 0.1); border-radius: 5px;">
+                                    🐢 <strong>Tortugas:</strong> 52% han ingerido plástico
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(14, 165, 233, 0.15); border-radius: 5px;">
+                                    🐋 <strong>Ballenas:</strong> Microplásticos en el 100% de especies
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(14, 165, 233, 0.2); border-radius: 5px;">
+                                    🐠 <strong>Peces:</strong> 700 especies afectadas por plásticos
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(14, 165, 233, 0.25); border-radius: 5px;">
+                                    🦈 <strong>Ecosistemas:</strong> Islas de plástico del tamaño de países
+                                </div>
+                            </div>
+                            
+                            <h3 style="margin: 2rem 0 1rem; color: var(--color-primary-dark);">¿Qué Podemos Hacer?</h3>
+                            <div class="infographic-comparison">
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">♻️</div>
+                                    <strong>Reducir</strong>
+                                    <p>Evita plásticos de un solo uso</p>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">🧴</div>
+                                    <strong>Reutilizar</strong>
+                                    <p>Botellas y bolsas</p>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">🌊</div>
+                                    <strong>Limpiar</strong>
+                                    <p>Participa en limpiezas de playas</p>
+                                </div>
+                            </div>
+                            
+                            <div style="background: rgba(14, 165, 233, 0.1); padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                                <strong>💡 Tip:</strong> Los océanos producen el 50% del oxígeno que respiramos y absorben el 30% del CO₂.
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'climate':
+                    content = `
+                        <div class="infographic">
+                            <h2 style="color: #ef4444; margin-bottom: 1rem;">🌡️ Cambio Climático</h2>
+                            <div class="infographic-icon">🌡️</div>
+                            <div class="infographic-stat">+1.1°C</div>
+                            <p>Aumento de temperatura global desde 1880</p>
+                            
+                            <h3 style="margin: 2rem 0 1rem; color: var(--color-primary-dark);">Causas Principales</h3>
+                            <div style="text-align: left; margin: 1rem 0;">
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(239, 68, 68, 0.1); border-radius: 5px;">
+                                    🏭 <strong>Industria:</strong> 21% de emisiones globales
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(239, 68, 68, 0.15); border-radius: 5px;">
+                                    🚗 <strong>Transporte:</strong> 23% de emisiones globales
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(239, 68, 68, 0.2); border-radius: 5px;">
+                                    ⚡ <strong>Energía:</strong> 73% de emisiones globales
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(239, 68, 68, 0.25); border-radius: 5px;">
+                                    🌳 <strong>Deforestación:</strong> 11% de emisiones globales
+                                </div>
+                            </div>
+                            
+                            <h3 style="margin: 2rem 0 1rem; color: var(--color-primary-dark);">Consecuencias</h3>
+                            <div class="infographic-comparison">
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">🌊</div>
+                                    <strong>Nivel del Mar</strong>
+                                    <p>+21 cm desde 1880</p>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">🔥</div>
+                                    <strong>Eventos Extremos</strong>
+                                    <p>Más frecuentes</p>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">🧊</div>
+                                    <strong>Glaciares</strong>
+                                    <p>Derretimiento acelerado</p>
+                                </div>
+                            </div>
+                            
+                            <div style="background: rgba(239, 68, 68, 0.1); padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                                <strong>💡 Tip:</strong> Reducir tu huella de carbono personal puede evitar toneladas de CO₂ al año.
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'air':
+                    content = `
+                        <div class="infographic">
+                            <h2 style="color: #06b6d4; margin-bottom: 1rem;">🍃 Calidad del Aire</h2>
+                            <div class="infographic-icon">🍃</div>
+                            <div class="infographic-stat">7 Millones</div>
+                            <p>Muertes anuales por contaminación del aire</p>
+                            
+                            <h3 style="margin: 2rem 0 1rem; color: var(--color-primary-dark);">Principales Contaminantes</h3>
+                            <div style="text-align: left; margin: 1rem 0;">
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(6, 182, 212, 0.1); border-radius: 5px;">
+                                    💨 <strong>PM2.5:</strong> Partículas finas (< 2.5 μm)
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(6, 182, 212, 0.15); border-radius: 5px;">
+                                    🏭 <strong>CO₂:</strong> Dióxido de carbono
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(6, 182, 212, 0.2); border-radius: 5px;">
+                                    🚗 <strong>NOx:</strong> Óxidos de nitrógeno del tráfico
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(6, 182, 212, 0.25); border-radius: 5px;">
+                                    ⚠️ <strong>O₃:</strong> Ozono troposférico
+                                </div>
+                            </div>
+                            
+                            <h3 style="margin: 2rem 0 1rem; color: var(--color-primary-dark);">Impacto en la Salud</h3>
+                            <div class="infographic-comparison">
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">🫁</div>
+                                    <strong>Respiratorio</strong>
+                                    <p>Asma, EPOC</p>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">❤️</div>
+                                    <strong>Cardiovascular</strong>
+                                    <p>Ataques cardíacos</p>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">🧠</div>
+                                    <strong>Neurológico</strong>
+                                    <p>Deterioro cognitivo</p>
+                                </div>
+                            </div>
+                            
+                            <div style="background: rgba(6, 182, 212, 0.1); padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                                <strong>💡 Tip:</strong> Usar transporte público o bicicleta reduce significativamente la contaminación del aire.
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'composting':
+                    content = `
+                        <div class="infographic">
+                            <h2 style="color: #84cc16; margin-bottom: 1rem;">🌱 Compostaje y Residuos Orgánicos</h2>
+                            <div class="infographic-icon">🌱</div>
+                            <div class="infographic-stat">30%</div>
+                            <p>De residuos domésticos son compostables</p>
+                            
+                            <h3 style="margin: 2rem 0 1rem; color: var(--color-primary-dark);">¿Qué es el Compostaje?</h3>
+                            <div style="text-align: left; margin: 1rem 0;">
+                                <p style="padding: 1rem; background: rgba(132, 204, 22, 0.1); border-radius: 8px; line-height: 1.8;">
+                                    Es el proceso de descomposición natural de residuos orgánicos que produce abono rico en nutrientes para el suelo.
+                                </p>
+                            </div>
+                            
+                            <h3 style="margin: 2rem 0 1rem; color: var(--color-primary-dark);">Qué Compostar</h3>
+                            <div style="text-align: left; margin: 1rem 0;">
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(132, 204, 22, 0.1); border-radius: 5px;">
+                                    ✅ <strong>Frutas y verduras:</strong> Cáscaras y restos
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(132, 204, 22, 0.15); border-radius: 5px;">
+                                    ✅ <strong>Café y té:</strong> Filtros y bolsitas
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(132, 204, 22, 0.2); border-radius: 5px;">
+                                    ✅ <strong>Cáscaras de huevo:</strong> Trituradas
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(239, 68, 68, 0.2); border-radius: 5px;">
+                                    ❌ <strong>Evitar:</strong> Carne, lácteos, grasas
+                                </div>
+                            </div>
+                            
+                            <h3 style="margin: 2rem 0 1rem; color: var(--color-primary-dark);">Beneficios</h3>
+                            <div class="infographic-comparison">
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">♻️</div>
+                                    <strong>Reduce</strong>
+                                    <p>50% residuos</p>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">🌱</div>
+                                    <strong>Mejora</strong>
+                                    <p>Suelo fértil</p>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">🌍</div>
+                                    <strong>Evita</strong>
+                                    <p>Metano en vertederos</p>
+                                </div>
+                            </div>
+                            
+                            <div style="background: rgba(132, 204, 22, 0.1); padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                                <strong>💡 Tip:</strong> Un hogar puede producir 200 kg de compost al año, reduciendo significativamente su basura.
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'biodiversity':
+                    content = `
+                        <div class="infographic">
+                            <h2 style="color: #f97316; margin-bottom: 1rem;">🐾 Biodiversidad y Especies</h2>
+                            <div class="infographic-icon">🐾</div>
+                            <div class="infographic-stat">1 Millón</div>
+                            <p>Especies en riesgo de extinción</p>
+                            
+                            <h3 style="margin: 2rem 0 1rem; color: var(--color-primary-dark);">Amenazas a la Biodiversidad</h3>
+                            <div style="text-align: left; margin: 1rem 0;">
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(249, 115, 22, 0.1); border-radius: 5px;">
+                                    🌳 <strong>Pérdida de hábitat:</strong> 75% de superficie terrestre alterada
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(249, 115, 22, 0.15); border-radius: 5px;">
+                                    🌡️ <strong>Cambio climático:</strong> Modifica ecosistemas completos
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(249, 115, 22, 0.2); border-radius: 5px;">
+                                    🎣 <strong>Sobreexplotación:</strong> Pesca y caza no sostenibles
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(249, 115, 22, 0.25); border-radius: 5px;">
+                                    🌿 <strong>Especies invasoras:</strong> Compiten con especies nativas
+                                </div>
+                            </div>
+                            
+                            <h3 style="margin: 2rem 0 1rem; color: var(--color-primary-dark);">Importancia de la Biodiversidad</h3>
+                            <div class="infographic-comparison">
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">🍎</div>
+                                    <strong>Alimentos</strong>
+                                    <p>75% cultivos dependen de polinizadores</p>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">💊</div>
+                                    <strong>Medicina</strong>
+                                    <p>50% fármacos de origen natural</p>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">🌍</div>
+                                    <strong>Ecosistemas</strong>
+                                    <p>Equilibrio planetario</p>
+                                </div>
+                            </div>
+                            
+                            <div style="background: rgba(249, 115, 22, 0.1); padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                                <strong>💡 Tip:</strong> Proteger los hábitats naturales y apoyar áreas protegidas es crucial para la biodiversidad.
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'renewable':
+                    content = `
+                        <div class="infographic">
+                            <h2 style="color: #eab308; margin-bottom: 1rem;">☀️ Energías Renovables</h2>
+                            <div class="infographic-icon">☀️</div>
+                            <div class="infographic-stat">29%</div>
+                            <p>De electricidad global proviene de energías renovables</p>
+                            
+                            <h3 style="margin: 2rem 0 1rem; color: var(--color-primary-dark);">Tipos de Energía Renovable</h3>
+                            <div style="text-align: left; margin: 1rem 0;">
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(234, 179, 8, 0.1); border-radius: 5px;">
+                                    ☀️ <strong>Solar:</strong> Paneles fotovoltaicos y térmicos
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(234, 179, 8, 0.15); border-radius: 5px;">
+                                    💨 <strong>Eólica:</strong> Turbinas de viento (onshore/offshore)
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(234, 179, 8, 0.2); border-radius: 5px;">
+                                    💧 <strong>Hidroeléctrica:</strong> Represas y corrientes de agua
+                                </div>
+                                <div style="margin: 1rem 0; padding: 0.5rem; background: rgba(234, 179, 8, 0.25); border-radius: 5px;">
+                                    🌋 <strong>Geotérmica:</strong> Calor del interior de la Tierra
+                                </div>
+                            </div>
+                            
+                            <h3 style="margin: 2rem 0 1rem; color: var(--color-primary-dark);">Beneficios</h3>
+                            <div class="infographic-comparison">
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">🌍</div>
+                                    <strong>Cero Emisiones</strong>
+                                    <p>No generan CO₂</p>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">♾️</div>
+                                    <strong>Inagotables</strong>
+                                    <p>Fuentes ilimitadas</p>
+                                </div>
+                                <div class="comparison-item">
+                                    <div class="comparison-icon">💰</div>
+                                    <strong>Económicas</strong>
+                                    <p>Costos decrecientes</p>
+                                </div>
+                            </div>
+                            
+                            <h3 style="margin: 2rem 0 1rem; color: var(--color-primary-dark);">Datos Clave</h3>
+                            <div style="text-align: left; margin: 1rem 0;">
+                                <div style="margin: 1rem 0;">☀️ <strong>1 panel solar:</strong> Evita 1 ton CO₂/año</div>
+                                <div style="margin: 1rem 0;">💨 <strong>Turbina eólica:</strong> Energía para 300 hogares</div>
+                                <div style="margin: 1rem 0;">💡 <strong>Meta 2030:</strong> 60% electricidad renovable global</div>
+                            </div>
+                            
+                            <div style="background: rgba(234, 179, 8, 0.1); padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                                <strong>💡 Tip:</strong> Considera instalar paneles solares en casa: el retorno de inversión es cada vez más rápido.
+                            </div>
+                        </div>
+                    `;
+                    break;
+            }
+            modalBody.innerHTML = content;
+            modal.classList.add('active');
+            modal.setAttribute('aria-hidden','false');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            modal.classList.remove('active');
+            modal.setAttribute('aria-hidden','true');
+        }
+
+        document.getElementById('modal').addEventListener('click', function(e){
+            if (e.target === this) closeModal();
+        });
+
+        // Quiz logic
+        const quizzes = {
+            recycling: {
+                icon: '♻️',
+                title: 'Reciclaje',
+                questions: [
+                    { q: '¿Cuánto tarda en descomponerse una botella de plástico?', options: ['50 años','150 años','450 años','1000 años'], answer: 2 },
+                    { q: '¿Qué acción ayuda más al reciclaje?', options: ['Separar residuos','Quemarlos','Enterrarlos','Mezclarlos'], answer: 0 },
+                    { q: '¿Qué material se recicla para salvar árboles?', options: ['Plástico','Papel','Vidrio','Metal'], answer: 1 },
+                    { q: '¿Qué se debe hacer antes de reciclar envases?', options: ['Enjuagarlos','Pintarlos','Cerrarlos con cinta','Nada'], answer: 0 },
+                    { q: 'Reciclar plástico reduce principalmente:', options: ['CO₂','Uso de agua','Erosión','Ruido'], answer: 0 }
+                ]
+            },
+            mobility: {
+                icon: '🚶',
+                title: 'Movilidad',
+                questions: [
+                    { q: '¿Qué medio no emite CO₂ durante su uso?', options: ['Coche diésel','Autobús','Bicicleta','Avión'], answer: 2 },
+                    { q: '¿Cuál es un beneficio directo de caminar o ir en bici?', options: ['Más consumo','Mejor salud','Más tráfico','Peor aire'], answer: 1 },
+                    { q: '¿Qué reduce la huella por desplazamiento?', options: ['Ir solo en coche','Compartir coche','Usar bicicleta','Ninguno'], answer: 2 },
+                    { q: 'Un día sin auto evita aproximadamente cuántos kg CO₂?', options: ['0.5 kg','1 kg','3 kg','10 kg'], answer: 2 },
+                    { q: '¿Qué promueve la movilidad sostenible?', options: ['Más congestión','Ciudades más vivibles','Menos ejercicio','Más ruido'], answer: 1 }
+                ]
+            },
+            energy: {
+                icon: '💡',
+                title: 'Energía',
+                questions: [
+                    { q: '¿Qué tipo de bombilla ahorra más energía?', options: ['Incandescente','Halógena','LED','Fluorescente'], answer: 2 },
+                    { q: 'Cambiar a LED puede ahorrar aproximadamente', options: ['20%','40%','60%','80%'], answer: 3 },
+                    { q: 'Reducir 1°C el termostato puede ahorrar aproximadamente', options: ['1%','7%','15%','25%'], answer: 1 },
+                    { q: '¿Qué aparato suele consumir más energía en casa?', options: ['Refrigerador','Lampara LED','Cargador','Reloj'], answer: 0 },
+                    { q: 'Apagar aparatos en standby evita el llamado', options: ['Consumo fantasma','Ahorro mágico','Ruido','Ninguno'], answer: 0 }
+                ]
+            },
+            reforestation: {
+                icon: '🌳',
+                title: 'Reforestación',
+                questions: [
+                    { q: '¿Cuántos kg CO₂ puede absorber aprox. un árbol al año?', options: ['2 kg','20 kg','100 kg','1000 kg'], answer: 1 },
+                    { q: 'Plantar árboles contribuye a...', options: ['Aumentar CO₂','Capturar CO₂','Quitar oxígeno','Ninguno'], answer: 1 },
+                    { q: 'Qué tipo de especies es preferible plantar?', options: ['Invasivas','Nativas','Exóticas','No importa'], answer: 1 },
+                    { q: 'Los bosques ayudan a...', options: ['Regular el ciclo del agua','Aumentar la desertificación','Contaminar','Ninguno'], answer: 0 },
+                    { q: 'Reforestar mejora principalmente...', options: ['Biodiversidad','Tráfico','Ruido','Internet'], answer: 0 }
+                ]
+            },
+            consumption: {
+                icon: '🛍️',
+                title: 'Consumo Responsable',
+                questions: [
+                    { q: 'Usar bolsas reutilizables ayuda a reducir cuántas bolsas plásticas?', options: ['10','100','700','2000'], answer: 2 },
+                    { q: 'Comprar local contribuye principalmente a reducir...', options: ['Precio','Huella de carbono','Variedad','Nada'], answer: 1 },
+                    { q: 'Elegir productos duraderos implica...', options: ['Más residuos','Menos residuos','Más consumo','Ninguno'], answer: 1 },
+                    { q: 'Comprar a granel reduce principalmente...', options: ['Empaques','Calidad','Precio','Ruido'], answer: 0 },
+                    { q: 'Reparar en vez de tirar promueve...', options: ['Economía circular','Consumo rápido','Más basura','Ninguno'], answer: 0 }
+                ]
+            },
+            water: {
+                icon: '💧',
+                title: 'Agua',
+                questions: [
+                    { q: 'Una ducha de 10 minutos consume aprox.', options: ['50 L','100 L','200 L','500 L'], answer: 2 },
+                    { q: 'Cerrar el grifo al cepillarte ahorra aprox.', options: ['2 L','5 L','12 L','50 L'], answer: 2 },
+                    { q: 'Reparar fugas evita principalmente...', options: ['Pérdida de agua','Más lluvia','Nada','Aumento de temperatura'], answer: 0 },
+                    { q: 'Recolectar agua de lluvia es útil para...', options: ['Riego','Beber sin tratar','Cocinar','Nada'], answer: 0 },
+                    { q: 'Un uso eficiente del riego es el sistema...', options: ['Manual','Por aspersión','Por goteo','No regar'], answer: 2 }
+                ]
+            },
+            oceans: {
+                icon: '🌊',
+                title: 'Océanos',
+                questions: [
+                    { q: 'Millones de toneladas de plástico llegan a los océanos al año:', options: ['1','8','50','100'], answer: 1 },
+                    { q: 'Una acción para ayudar a los océanos es...', options: ['Tirar basura','Limpiar playas','Comprar más plástico','Ignorar'], answer: 1 },
+                    { q: 'Los microplásticos afectan principalmente a...', options: ['Vida marina','Rocas','Metales','Atlántico solamente'], answer: 0 },
+                    { q: 'Evitar plásticos de un solo uso protege a...', options: ['Fauna marina','Tráfico','Internet','Nada'], answer: 0 },
+                    { q: 'Participar en limpiezas de playa es...', options: ['Útil','Perjudicial','Ilegal','Irrelevante'], answer: 0 }
+                ]
+            },
+            climate: {
+                icon: '🌡️',
+                title: 'Cambio Climático',
+                questions: [
+                    { q: 'Incremento de temperatura global desde 1880 aprox.:', options: ['0.1°C','+1.1°C','+3°C','+10°C'], answer: 1 },
+                    { q: 'Una causa principal del cambio climático es...', options: ['Fotosíntesis','Emisiones de gases de efecto invernadero','Rocas','Viento'], answer: 1 },
+                    { q: 'Deforestación contribuye a...', options: ['Aumentar emisiones','Reducir emisiones','No afecta','Mejorar suelo'], answer: 0 },
+                    { q: 'Eventos extremos con cambio climático son...', options: ['Menos frecuentes','Más frecuentes','Iguales','Inviernos eternos'], answer: 1 },
+                    { q: 'Reducir tu huella ayuda a...', options: ['Evitar toneladas de CO₂','Aumentar temperatura','Ninguno','Peor clima'], answer: 0 }
+                ]
+            },
+            air: {
+                icon: '🍃',
+                title: 'Calidad del Aire',
+                questions: [
+                    { q: 'Millones de muertes anuales por contaminación del aire (aprox.):', options: ['1M','3M','7M','10M'], answer: 2 },
+                    { q: 'PM2.5 son partículas menores a...', options: ['2.5 μm','25 μm','250 μm','0.25 mm'], answer: 0 },
+                    { q: 'NOx proviene principalmente de...', options: ['Tráfico','Plantas','Aguas','Bosques'], answer: 0 },
+                    { q: 'Mejorar la calidad del aire ayuda a...', options: ['Salud pública','Aumentar emisiones','Nada','Peor clima'], answer: 0 },
+                    { q: 'Usar bicicleta en la ciudad contribuye a...', options: ['Mejorar aire','Empeorar aire','No cambia','Aumentar ruido'], answer: 0 }
+                ]
+            },
+            composting: {
+                icon: '🌱',
+                title: 'Compostaje',
+                questions: [
+                    { q: 'Compostaje es el proceso de...', options: ['Quema de residuos','Descomposición orgánica controlada','Horneado','Congelación'], answer: 1 },
+                    { q: 'Qué NO se recomienda compostar:', options: ['Cáscaras de frutas','Café','Carne y lácteos','Cáscaras de huevo'], answer: 2 },
+                    { q: 'El compost mejora principalmente...', options: ['Suelo','Redes sociales','Consumo','Internet'], answer: 0 },
+                    { q: 'El compostaje ayuda a evitar la emisión de...', options: ['Metano','Oxígeno','Agua','Hierro'], answer: 0 },
+                    { q: 'Un hogar puede producir aprox. kg de compost/año:', options: ['20','50','200','1000'], answer: 2 }
+                ]
+            },
+            biodiversity: {
+                icon: '🐾',
+                title: 'Biodiversidad',
+                questions: [
+                    { q: 'Millones de especies en riesgo (aprox.):', options: ['100k','1M','10M','100M'], answer: 1 },
+                    { q: 'La principal amenaza para muchas especies es...', options: ['Deforestación','Reforestación','Plantas nativas','Turismo'], answer: 0 },
+                    { q: 'Proteger hábitats ayuda a...', options: ['Mantener especies','Eliminar especies','Nada','Peor clima'], answer: 0 },
+                    { q: 'Polinizadores son importantes para...', options: ['Producción de alimentos','Aislar montañas','Reducir tráfico','Ninguno'], answer: 0 },
+                    { q: 'Especies invasoras...', options: ['Compiten con nativas','Siempre ayudan','No existen','Son inofensivas'], answer: 0 }
+                ]
+            },
+            renewable: {
+                icon: '☀️',
+                title: 'Energías Renovables',
+                questions: [
+                    { q: 'Porcentaje aproximado de electricidad global de renovables:', options: ['10%','29%','60%','90%'], answer: 1 },
+                    { q: 'Ejemplo de energía renovable:', options: ['Carbón','Petróleo','Solar','Gas'], answer: 2 },
+                    { q: 'Eólica genera energía mediante...', options: ['Paneles','Turbinas','Combustión','Refrigeración'], answer: 1 },
+                    { q: 'Geotérmica es energía derivada de...', options: ['Sol','Calor interno de la Tierra','Viento','Agua potable'], answer: 1 },
+                    { q: 'Una ventaja de las renovables es...', options: ['Bajas emisiones','Alta contaminación','Consumo de carbón','Peor calidad'], answer: 0 }
+                ]
+            }
+        };
+
+        // quiz runtime
+        let quizCurrentTopic = null;
+        let quizCurrentIndex = 0;
+        let quizCorrect = 0;
+
+        const topicColorMap = {
+            recycling: '#8b5cf6',
+            mobility: '#3b82f6',
+            energy: '#f59e0b',
+            reforestation: '#059669',
+            consumption: '#10b981',
+            water: '#3b82f6',
+            oceans: '#0ea5e9',
+            climate: '#ef4444',
+            air: '#06b6d4',
+            composting: '#84cc16',
+            biodiversity: '#f97316',
+            renewable: '#eab308'
+        };
+
+        function hexToRgba(hex, alpha) {
+            try {
+                hex = hex.replace('#','');
+                if (hex.length === 3) hex = hex.split('').map(h=>h+h).join('');
+                const r = parseInt(hex.substring(0,2),16);
+                const g = parseInt(hex.substring(2,4),16);
+                const b = parseInt(hex.substring(4,6),16);
+                return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+            } catch (e) {
+                return `rgba(0,0,0,${alpha})`;
+            }
+        }
+
+        function renderQuizTopics() {
+            const container = document.getElementById('quizTopics');
+            if (!container) return;
+            container.innerHTML = '';
+            Object.keys(quizzes).forEach(key => {
+                const meta = quizzes[key];
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'topic-btn';
+                btn.dataset.topic = key;
+                btn.setAttribute('aria-label', meta.title);
+
+                const iconSpan = document.createElement('span');
+                iconSpan.className = 'topic-icon';
+                iconSpan.textContent = meta.icon || '❓';
+
+                const labelSpan = document.createElement('span');
+                labelSpan.className = 'topic-label';
+                labelSpan.textContent = meta.title;
+
+                const checkSpan = document.createElement('span');
+                checkSpan.className = 'topic-check';
+                checkSpan.textContent = '✓';
+
+                btn.appendChild(iconSpan);
+                btn.appendChild(labelSpan);
+                btn.appendChild(checkSpan);
+
+                const accent = topicColorMap[key] || '#d1fae5';
+                iconSpan.style.background = hexToRgba(accent, 0.14);
+                iconSpan.style.color = accent;
+                btn.style.borderColor = hexToRgba(accent, 0.22);
+                btn.style.background = `linear-gradient(180deg, ${hexToRgba('#ffffff', 1)} 0%, ${hexToRgba(accent, 0.04)} 100%)`;
+
+                if (window.quizzesProgress[key] && window.quizzesProgress[key].completed) {
+                    btn.classList.add('completed');
+                }
+
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('#quizTopics .topic-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    selectQuizTopic(key);
+                });
+
+                container.appendChild(btn);
+            });
+        }
+
+        function selectQuizTopic(key) {
+            quizCurrentTopic = key;
+            quizCurrentIndex = 0;
+            quizCorrect = 0;
+            document.getElementById('quizResult').style.display = 'none';
+            document.getElementById('quizQuestions').style.display = 'block';
+            document.getElementById('nextBtn').style.display = 'none';
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const container = document.getElementById('quizQuestions');
+            if (!container) return;
+            container.innerHTML = '';
+            if (!quizCurrentTopic) {
+                container.innerHTML = '<p style="color:var(--color-text-light); text-align:center">Selecciona un tema para empezar</p>';
+                return;
+            }
+            const quiz = quizzes[quizCurrentTopic];
+            const q = quiz.questions[quizCurrentIndex];
+            if (!q) return;
+            const qDiv = document.createElement('div');
+            qDiv.className = 'question';
+            qDiv.dataset.question = quizCurrentIndex + 1;
+            const h = document.createElement('h3');
+            h.textContent = `${quizCurrentIndex + 1}. ${q.q}`;
+            qDiv.appendChild(h);
+            const opts = document.createElement('div');
+            opts.className = 'options';
+            q.options.forEach((opt, idx) => {
+                const o = document.createElement('div');
+                o.className = 'option';
+                o.textContent = opt;
+                o.dataset.index = idx;
+                o.addEventListener('click', () => {
+                    const all = opts.querySelectorAll('.option');
+                    if (all && all.length && all[0].classList.contains('disabled')) return;
+                    all.forEach(el => el.classList.remove('selected'));
+                    o.classList.add('selected');
+                    all.forEach(el => el.classList.add('disabled'));
+                    const isCorrect = idx === q.answer;
+                    if (isCorrect) {
+                        o.classList.add('correct');
+                        quizCorrect++;
+                    } else {
+                        o.classList.add('incorrect');
+                        all.forEach(el => {
+                            if (parseInt(el.dataset.index) === q.answer) el.classList.add('correct');
+                        });
+                    }
+                    window.quizzesProgress[quizCurrentTopic] = window.quizzesProgress[quizCurrentTopic] || { completed:false, score:0, attempts:0, lastAnswered:[] };
+                    window.quizzesProgress[quizCurrentTopic].lastAnswered[quizCurrentIndex] = isCorrect ? 1 : 0;
+                    saveAppState();
+                    setTimeout(()=>{ document.getElementById('nextBtn').style.display = 'inline-block'; }, 700);
+                });
+                opts.appendChild(o);
+            });
+            qDiv.appendChild(opts);
+            container.appendChild(qDiv);
+        }
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            document.getElementById('nextBtn').style.display = 'none';
+            if (!quizCurrentTopic) return;
+            const quiz = quizzes[quizCurrentTopic];
+            quizCurrentIndex++;
+            if (quizCurrentIndex < quiz.questions.length) {
+                renderQuizQuestion();
+            } else {
+                finalizeQuiz();
+            }
+        });
+
+        function calculateQuizPoints(correct, total) {
+            const incorrect = total - correct;
+            return Math.max(0, (correct * 20) - (incorrect * 5));
+        }
+
+        function finalizeQuiz() {
+            document.getElementById('quizQuestions').style.display = 'none';
+            const result = document.getElementById('quizResult');
+            const scoreEl = document.getElementById('finalScore');
+            const msgEl = document.getElementById('scoreMessage');
+            const totalQ = quizzes[quizCurrentTopic].questions.length;
+            scoreEl.textContent = `${quizCorrect}/${totalQ}`;
+            const pts = calculateQuizPoints(quizCorrect, totalQ);
+            let msg = '';
+            if (quizCorrect === totalQ) msg = `🌟 ¡Perfecto! Has ganado ${pts} puntos.`;
+            else if (quizCorrect >= 3) msg = `👍 ¡Bien hecho! Has ganado ${pts} puntos.`;
+            else if (quizCorrect >= 1) msg = `📚 Sigue aprendiendo. Has ganado ${pts} puntos.`;
+            else msg = `💪 Inténtalo de nuevo. No ganaste puntos esta vez.`;
+            msgEl.textContent = msg;
+            result.style.display = 'block';
+
+            window.quizzesCompletedTotal = (window.quizzesCompletedTotal || 0) + 1;
+            document.getElementById('userQuizzes').textContent = window.quizzesCompletedTotal;
+
+            const currentPts = safeParseInt(document.getElementById('userPoints').textContent || '0', 0);
+            const newPts = currentPts + pts;
+            document.getElementById('userPoints').textContent = newPts;
+
+            window.quizzesProgress[quizCurrentTopic] = window.quizzesProgress[quizCurrentTopic] || { completed:false, score:0, attempts:0, lastAnswered:[] };
+            window.quizzesProgress[quizCurrentTopic].completed = true;
+            window.quizzesProgress[quizCurrentTopic].score = pts;
+            window.quizzesProgress[quizCurrentTopic].attempts = (window.quizzesProgress[quizCurrentTopic].attempts || 0) + 1;
+
+            updateUserLevel(newPts);
+            updateDashboardStats();
+            registerActivity();
+            saveToSupabase();
+            renderQuizTopics();
+
+            document.getElementById('retryQuizBtn').onclick = () => {
+                quizCurrentIndex = 0;
+                quizCorrect = 0;
+                document.getElementById('quizResult').style.display = 'none';
+                document.getElementById('quizQuestions').style.display = 'block';
+                document.getElementById('nextBtn').style.display = 'none';
+                renderQuizQuestion();
+            };
+
+            saveAppState();
+        }
+
+        // Retos & Impacto (kept same)
+        async function completeRetoStep(retoId) {
+            // Verificar si hay evidencia del día de hoy para este reto
+            if (currentUserId) {
+                const today = new Date().toISOString().split('T')[0];
+                const { data: evidenciasHoy, error: errorCheck } = await supabaseClient
+                .from('reto_evidencias')
+                .select('*')
+                .eq('user_id', currentUserId)
+                .eq('reto_id', retoId)
+                .gte('created_at', today);
+
+                if (!evidenciasHoy || evidenciasHoy.length === 0) {
+                    alert('📸 Debes subir una evidencia antes de completar este reto. Usa el botón "📸 Subir Evidencia"');
+                    return;
+                }
+            }
+            const reto = retosData[retoId];
+            if (!reto) return;
+            
+            const today = new Date().toDateString();
+            
+            // Si el reto está completo, verificar si ya pasó un día
+            if (reto.current >= reto.total) {
+                if (reto.lastCompletedDate === today) {
+                    const messages = [
+                        '🌙 ¡Descansa! Inténtalo mañana',
+                        '⏰ Ya completaste este ciclo hoy. ¡Regresa mañana!',
+                        '🌟 Excelente trabajo hoy. Vuelve mañana para un nuevo ciclo',
+                        '🌍 Has hecho suficiente por hoy. ¡Nos vemos mañana!',
+                        '💚 Tu ciclo de hoy está completo. ¡Mañana será otro día!'
+                    ];
+                    const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+                    alert(randomMessage);
+                    return;
+                } else {
+                    
+                    // Ya pasó un día, resetear el reto y continuar
+                    reto.current = 0;
+                    reto.lastCompletedDate = null;
+                    
+                    const card = document.querySelector(`.reto-card[data-reto="${retoId}"]`);
+                    if (card) {
+                        card.classList.remove('completed');
+                        const btn = card.querySelector('.btn');
+                        if (btn) {
+                            btn.textContent = '¡Participa!';
+                            btn.disabled = false;
+                            btn.style.opacity = '1';
+                        }
+                    }
+                
+                // Continuar con el nuevo paso (no hacer return aquí)
+                }
+            }
+            
+            // Verificar si ya completó un paso hoy
+            if (reto.lastCompletedDate === today && reto.current < reto.total) {
+                const messages = [
+                    '🌙 ¡Descansa! Inténtalo mañana',
+                    '⏰ Ya cumpliste hoy. ¡Regresa mañana!',
+                    '🌟 Excelente trabajo hoy. Vuelve mañana para continuar',
+                    '🌍 Has hecho suficiente por hoy. ¡Nos vemos mañana!',
+                    '💚 Tu esfuerzo de hoy está registrado. ¡Mañana será otro día!'
+                ];
+                const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+                alert(randomMessage);
+                return;
+            }
+            
+            if (reto.current < reto.total) {
+                reto.current++;
+                reto.lastCompletedDate = today;
+                
+                const progressText = document.getElementById(`reto${retoId}-progress`);
+                const progressBar = document.getElementById(`reto${retoId}-bar`);
+                if (progressText) progressText.textContent = `${reto.current}/${reto.total}`;
+                if (progressBar && reto.total) progressBar.style.width = `${(reto.current / reto.total) * 100}%`;
+                updateEnvironmentalImpact(reto.impactPerStep);
+                saveAppState();
+                
+                if (reto.current === reto.total) {
+                    reto.cyclesCompleted++;
+                    
+                    const card = document.querySelector(`.reto-card[data-reto="${retoId}"]`);
+                    if (card) {
+                        card.classList.add('completed');
+                        const btn = card.querySelector('.btn');
+                        if (btn){ 
+                            btn.textContent = '✓ Ciclo ' + reto.cyclesCompleted + ' Completado'; 
+                            btn.disabled = false;
+                            btn.style.opacity = '0.8'; 
+                        }
+                    }
+                    
+                    // Actualizar el contador global de retos completados
+                    updateDashboardStats();
+                    
+                    const currentPoints = safeParseInt(document.getElementById('userPoints').textContent || '0', 0);
+                    const newPts = currentPoints + (reto.points || 0);
+                    document.getElementById('userPoints').textContent = newPts;
+                    
+                    updateUserLevel(newPts);
+                    registerActivity();
+                    
+                    alert(`🎉 ¡Ciclo ${reto.cyclesCompleted} completado! Has ganado ${reto.points} puntos. Vuelve mañana para iniciar un nuevo ciclo.`);
+
+                    try {
+                        const badgesState = JSON.parse(localStorage.getItem(STORAGE_BADGES) || '{}');
+                        localStorage.setItem(STORAGE_BADGES, JSON.stringify(badgesState));
+                    } catch(e){}
+                    saveAppState();
+                    saveToSupabase();
+                    saveRetoToSupabase(retoId);
+                } else {
+                    registerActivity();
+                    let impactMessage = '';
+                    if (reto.impactPerStep.bottles) impactMessage += `+${reto.impactPerStep.bottles} botella(s) reciclada(s) `;
+                    if (reto.impactPerStep.waterLiters) impactMessage += `+${reto.impactPerStep.waterLiters}L agua `;
+                    if (reto.impactPerStep.energyKwh) impactMessage += `+${reto.impactPerStep.energyKwh}kWh energía `;
+                    if (reto.impactPerStep.co2Kg) impactMessage += `+${reto.impactPerStep.co2Kg.toFixed(2)}kg CO₂ evitados`;
+                    alert(`✅ ¡Progreso registrado! ${impactMessage.trim()}\n\n💡 Vuelve mañana para continuar.`);
+                    saveToSupabase();
+                    saveRetoToSupabase(retoId);
+                }
+            }
+        }
+
+        function resetReto(retoId) {
+            const reto = retosData[retoId];
+            if (!reto) return;
+            
+            // Resetear solo el progreso del reto, NO los ciclos completados
+            reto.current = 0;
+            reto.lastCompletedDate = null;
+            
+            // Actualizar la interfaz
+            const progressText = document.getElementById(`reto${retoId}-progress`);
+            const progressBar = document.getElementById(`reto${retoId}-bar`);
+            if (progressText) progressText.textContent = `0/${reto.total}`;
+            if (progressBar) progressBar.style.width = '0%';
+            
+            const card = document.querySelector(`.reto-card[data-reto="${retoId}"]`);
+            if (card) {
+                card.classList.remove('completed');
+                const btn = card.querySelector('.btn');
+                if (btn) {
+                    btn.textContent = '¡Participa!';
+                    btn.disabled = false;
+                    btn.style.opacity = '1';
+                }
+            }
+            
+            saveAppState();
+            saveToSupabase();
+            saveRetoToSupabase(retoId);
+            
+            console.log('[v0] Reto ' + retoId + ' reseteado para nuevo ciclo. Ciclos completados: ' + reto.cyclesCompleted);
+        }
+        function checkAndResetCompletedRetos() {
+            const today = new Date().toDateString();
+            
+            for (let retoId in retosData) {
+                const reto = retosData[retoId];
+                
+                // Si el reto está completado y la última fecha de completado NO es hoy
+                if (reto.current >= reto.total && reto.lastCompletedDate && reto.lastCompletedDate !== today) {
+                    console.log('[v0] Reseteando reto ' + retoId + ' porque ya pasó un día');
+                    
+                    // Resetear solo el progreso, mantener ciclos completados
+                    reto.current = 0;
+                    reto.lastCompletedDate = null;
+                    
+                    // Actualizar la interfaz
+                    const progressText = document.getElementById(`reto${retoId}-progress`);
+                    const progressBar = document.getElementById(`reto${retoId}-bar`);
+                    if (progressText) progressText.textContent = `0/${reto.total}`;
+                    if (progressBar) progressBar.style.width = '0%';
+                    
+                    const card = document.querySelector(`.reto-card[data-reto="${retoId}"]`);
+                    if (card) {
+                        card.classList.remove('completed');
+                        const btn = card.querySelector('.btn');
+                        if (btn) {
+                            btn.textContent = '¡Participa!';
+                            btn.disabled = false;
+                            btn.style.opacity = '1';
+                        }
+                    }
+                    
+                    saveRetoToSupabase(retoId);
+                }
+            }
+            saveAppState();
+            saveToSupabase();
+        }
+         // Variables globales para evidencias
+        let currentRetoIdForEvidence = null;
+        let lastEvidenceUploadDates = {}; // <CHANGE> Objeto para rastrear última subida por cada reto
+        const retoNames = {
+            1: 'Recicla 3 Botellas',
+            2: '5 Días sin Auto',
+            3: 'Ahorro de Energía',
+            4: 'Planta un Árbol',
+            5: 'Compra Responsable',
+            6: 'Ahorro de Agua'
+        };
+        
+        function openEvidenceUpload(retoId) {
+            // <CHANGE> Verificar si ya subió evidencia hoy para este reto específico
+            const today = new Date().toDateString();
+            if (lastEvidenceUploadDates[retoId] === today) {
+                const messages = [
+                    '🌙 Ya subiste evidencia para este reto hoy. Inténtalo mañana',
+                    '⏰ Ya compartiste evidencia de este reto hoy. ¡Regresa mañana!',
+                    '🌟 Excelente trabajo en este reto. Vuelve mañana para compartir más',
+                    '🌍 Has compartido suficiente de este reto por hoy. ¡Nos vemos mañana!',
+                    '💚 Tu evidencia de este reto está registrada. ¡Mañana será otro día!'
+                ];
+                const randomMessage = messages[Math.floor(Math.random() * messages.length)];
+                alert(randomMessage);
+                return;
+            }
+            
+            currentRetoIdForEvidence = retoId;
+            document.getElementById('evidenceRetoName').textContent = 'Reto: ' + retoNames[retoId];
+            document.getElementById('evidenceModal').style.display = 'flex';
+            document.getElementById('evidenceFileInput').value = '';
+            document.getElementById('evidenceDescription').value = '';
+        }
+        
+        function closeEvidenceModal() {
+            document.getElementById('evidenceModal').style.display = 'none';
+            currentRetoIdForEvidence = null;
+        }
+        
+        async function uploadEvidence() {
+            if (!currentUserId) {
+                alert('Error: Usuario no identificado');
+                return;
+            }
+            
+            const fileInput = document.getElementById('evidenceFileInput');
+            const description = document.getElementById('evidenceDescription').value.trim();
+    
+            if (!fileInput.files || !fileInput.files[0]) {
+                alert('Por favor selecciona una imagen');
+                return;
+            }
+            
+            if (!description) {
+                alert('Por favor describe tu acción ambiental');
+                return;
+            }
+            const file = fileInput.files[0];
+            
+            if (!file.type.startsWith('image/')) {
+                alert('Por favor selecciona solo archivos de imagen');
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                alert('La imagen es muy grande. Máximo 5MB');
+                return;
+            }
+            document.getElementById('uploadProgress').style.display = 'block';
+            document.getElementById('uploadProgressBar').style.width = '30%';
+            try {
+                const fileName = `${currentUserId}_${currentRetoIdForEvidence}_${Date.now()}.${file.name.split('.').pop()}`;
+                
+                const { data: uploadData, error: uploadError } = await supabaseClient
+                .storage
+                .from('reto-evidencias')
+                .upload(fileName, file);
+                
+                if (uploadError) throw uploadError;
+                
+                document.getElementById('uploadProgressBar').style.width = '60%';
+                
+                const { data: urlData } = supabaseClient
+                .storage
+                .from('reto-evidencias')
+                .getPublicUrl(fileName);
+                
+                const imageUrl = urlData.publicUrl;
+                
+                const { error: dbError } = await supabaseClient
+                .from('reto_evidencias')
+                .insert([{
+                    user_id: currentUserId,
+                    reto_id: currentRetoIdForEvidence,
+                    image_url: imageUrl,
+                    description: description,
+                    created_at: new Date().toISOString() // <CHANGE> Agregar timestamp explícito
+                }]);
+                
+                if (dbError) throw dbError;
+                
+                document.getElementById('uploadProgressBar').style.width = '100%';
+                // <CHANGE> Registrar que subió evidencia hoy para este reto específico
+                lastEvidenceUploadDates[currentRetoIdForEvidence] = new Date().toDateString();
+                saveAppState();
+                alert('Evidencia subida exitosamente');
+                closeEvidenceModal();
+                await loadEvidencias();
+            
+            } catch (error) {
+                console.error('Error subiendo evidencia:', error);
+                alert('Error al subir la evidencia. Intenta de nuevo.');
+            } finally {
+                document.getElementById('uploadProgress').style.display = 'none';
+                document.getElementById('uploadProgressBar').style.width = '0%';
+            }
+        }
+        
+        async function loadEvidencias() {
+            if (!currentUserId) return;
+            const { data: evidencias, error } = await supabaseClient
+            .from('reto_evidencias')
+            .select('*')
+            .eq('user_id', currentUserId)
+            .order('created_at', { ascending: false });
+            
+            const gallery = document.getElementById('evidenciasGallery');
+            
+            if (!evidencias || evidencias.length === 0) {
+                
+                gallery.innerHTML = '<p style="color:#6b7280; text-align:center; grid-column:1/-1;">Aún no has subido evidencias. Completa retos y sube fotos de tus acciones.</p>';
+                return;
+            }
+            
+            gallery.innerHTML = '';
+            
+            evidencias.forEach(ev => {
+                const card = document.createElement('div');
+                card.style.cssText = 'background:white; border-radius:10px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,0.1); transition:transform 0.3s;';
+                card.onmouseenter = () => card.style.transform = 'translateY(-5px)';
+                card.onmouseleave = () => card.style.transform = 'translateY(0)';
+                
+                const retoIcon = ['', '♻️', '🚶', '💡', '🌳', '🛍️', '💧'][ev.reto_id] || '🌱';
+                const retoName = retoNames[ev.reto_id] || 'EcoReto';
+                
+                card.innerHTML = `
+                <img src="${ev.image_url}" alt="Evidencia" style="width:100%; height:200px; object-fit:cover;">
+                <div style="padding:1rem;">
+                    <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
+                        <span style="font-size:1.5rem;">${retoIcon}</span>
+                        <span style="font-weight:600; color:var(--color-primary-dark);">${retoName}</span>
+                    </div>
+                    <p style="color:var(--color-text); font-size:0.9rem; line-height:1.4;">${ev.description}</p>
+                    <p style="color:#9ca3af; font-size:0.8rem; margin-top:0.5rem;">${new Date(ev.created_at).toLocaleDateString('es-ES', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+                    </div>
+                `;
+                        
+                gallery.appendChild(card);
+            });
+        }
+        // Funciones para EcoHéroes
+        function getLevelInfo(level) {
+            for (let i = levelNames.length - 1; i >= 0; i--) {
+                if (level >= levelNames[i].level) return levelNames[i];
+            }
+            return levelNames[0];
+        }
+        
+        async function loadEcoHeroes() {
+            const heroesGrid = document.getElementById('heroesGrid');
+            const sortBy = document.getElementById('sortHeroes')?.value || 'points';
+            const searchName = document.getElementById('searchHeroName')?.value.trim().toLowerCase() || '';
+    
+            if (!heroesGrid) return;
+            
+            heroesGrid.innerHTML = '<p style="color:#6b7280; text-align:center; grid-column:1/-1;">Cargando EcoHéroes...</p>';
+    
+            try {
+                console.log('[v0] Cargando EcoHéroes...');
+                
+                let orderColumn = 'points';
+                if (sortBy === 'level') orderColumn = 'level';
+                else if (sortBy === 'retos') orderColumn = 'quizzes_completed';
+                else if (sortBy === 'recent') orderColumn = 'created_at';
+                
+                const { data: heroes, error } = await supabaseClient
+                .from('users')
+                .select('*, user_retos(cycles_completed)')
+                .neq('id', currentUserId)
+                .order(orderColumn, { ascending: false })
+                .limit(50);
+                
+                if (error) {
+                    console.log('[v0] Error cargando héroes:', error);
+                    throw error;
+                }
+                
+                console.log('[v0] Héroes cargados:', heroes);
+                
+                let filteredHeroes = heroes || [];
+                
+                if (searchName) {
+                    filteredHeroes = filteredHeroes.filter(hero => 
+                        (hero.name || '').toLowerCase().includes(searchName)
+                    );
+                }
+                
+                if (!filteredHeroes || filteredHeroes.length === 0) {
+                    heroesGrid.innerHTML = '<p style="color:#6b7280; text-align:center; grid-column:1/-1;">No se encontraron EcoHéroes con ese nombre.</p>'
+                    return;
+                }
+        
+                heroesGrid.innerHTML = '';
+                
+                filteredHeroes.forEach((hero, index) => {
+                    const card = document.createElement('div');
+                    card.style.cssText = 'background:white; border-radius:12px; padding:1.5rem; box-shadow:0 2px 10px rgba(0,0,0,0.1); transition:transform 0.3s, box-shadow 0.3s; cursor:pointer; border:2px solid transparent;';
+                    card.onmouseenter = () => {
+                        card.style.transform = 'translateY(-5px)';
+                        card.style.boxShadow = '0 5px 20px rgba(34,197,94,0.2)';
+                        card.style.borderColor = 'var(--color-primary)';
+                    };
+                    card.onmouseleave = () => {
+                        card.style.transform = 'translateY(0)';
+                        card.style.boxShadow = '0 2px 10px rgba(0,0,0,0.1)';
+                        card.style.borderColor = 'transparent';
+                    };
+                    card.onclick = () => showUserProfile(hero.id);
+            
+                    const rankBadge = index < 3 ? ['🥇', '🥈', '🥉'][index] : `#${index + 1}`;
+                    const levelInfo = getLevelInfo(hero.level || 1);
+                    const displayName = hero.name || 'Usuario Anónimo';
+                    
+                    card.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:1rem;">
+                            <div style="display:flex; gap:1rem; align-items:center;">
+                                <div style="font-size:3rem;">${displayName.charAt(0).toUpperCase()}</div>
+                                <div>
+                                    <div style="font-weight:700; font-size:1.1rem; color:var(--color-primary-dark);">${displayName}</div>
+                                    <div style="font-size:0.85rem; color:var(--color-text-light); margin-top:0.25rem;">${levelInfo.name}</div>
+                                </div>
+                            </div>
+                            <div style="background:var(--color-primary); color:white; padding:0.25rem 0.75rem; border-radius:20px; font-weight:700; font-size:0.9rem;">${rankBadge}</div>
+                        </div>
+                
+                        <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:1rem; margin-top:1rem; padding-top:1rem; border-top:1px solid #eee;">
+                            <div style="text-align:center;">
+                                <div style="font-size:1.5rem; font-weight:700; color:var(--color-primary);">${hero.points || 0}</div>
+                                <div style="font-size:0.8rem; color:var(--color-text-light); margin-top:0.25rem;">Puntos</div>
+                            </div>
+                            <div style="text-align:center;">
+                                <div style="font-size:1.5rem; font-weight:700; color:var(--color-primary);">Nv ${hero.level || 1}</div>
+                                <div style="font-size:0.8rem; color:var(--color-text-light); margin-top:0.25rem;">Nivel</div>
+                            </div>
+                            <div style="text-align:center;">
+                                <div style="font-size:1.5rem; font-weight:700; color:var(--color-primary);">${hero.user_retos ? hero.user_retos.reduce((sum, r) => sum + (r.cycles_completed || 0), 0) : 0}</div>
+                                <div style="font-size:0.8rem; color:var(--color-text-light); margin-top:0.25rem;">Retos</div>
+                            </div>
+                            <div style="text-align:center;">
+                                <div style="display:flex; gap:0.3rem; flex-wrap:wrap; justify-content:center; min-height:2rem; align-items:center;">
+                                    ${hero.unlocked_badges && Object.keys(hero.unlocked_badges).length > 0 ? Object.keys(hero.unlocked_badges).slice(0, 4).map(badgeId => {
+                                        const icons = {'first_challenge':'🌟','recycler':'♻️','student':'🎓','planter':'🌳','energy_saver':'⚡','shopper':'🛍️','water_saver':'💧','quiz_recycling':'♻️','quiz_mobility':'🚶','quiz_energy':'💡','quiz_reforestation':'🌳','quiz_composting':'🌱','quiz_biodiversity':'🐾','quiz_climate':'🌡️','quiz_renewable':'☀️'};
+                                        return `<span style="font-size:1.3rem;" title="${badgeId}">${icons[badgeId] || '🏅'}</span>`;
+                                    }).join('') + (Object.keys(hero.unlocked_badges).length > 4 ? `<span style="color:#6b7280; font-size:0.75rem; font-weight:600;">+${Object.keys(hero.unlocked_badges).length - 4}</span>` : '') : '<span style="color:#9ca3af; font-size:0.85rem;">Sin insignias</span>'}
+                                </div>
+                                <div style="font-size:0.8rem; color:var(--color-text-light); margin-top:0.25rem;">Insignias</div>
+                            </div>
+                        </div>
+                    `;
+            
+                    heroesGrid.appendChild(card);
+                });
+            } catch (error) {
+                console.error('[v0] Error cargando EcoHéroes:', error);
+                heroesGrid.innerHTML = '<p style="color:#ef4444; text-align:center; grid-column:1/-1;">Error al cargar los EcoHéroes. Intenta de nuevo.</p>';
+            }
+        }
+        
+        async function showUserProfile(userId) {
+            if (!userId || userId === currentUserId) {
+                alert('No puedes ver tu propio perfil desde aquí. Ve a "Mi Perfil"');
+                return;
+            }
+            
+            const modal = document.getElementById('userProfileModal');
+            const content = document.getElementById('userProfileContent');
+            
+            if (!modal || !content) return;
+            
+            content.innerHTML = '<p style="text-align:center; color:var(--color-text-light);">Cargando perfil...</p>';
+            modal.style.display = 'flex';
+            
+            try {
+                const { data: user, error: userError } = await supabaseClient
+                .from('users')
+                .select('*')
+                .eq('id', userId)
+                .single();
+                
+                if (userError) throw userError;
+
+                // <CHANGE> Cargar los ciclos completados desde user_retos
+                const { data: userRetos } = await supabaseClient
+                .from('user_retos')
+                .select('cycles_completed')
+                .eq('user_id', userId);
+                
+                // Calcular el total de retos completados (suma de todos los ciclos)
+                let totalRetosCompletados = 0;
+                if (userRetos && userRetos.length > 0) {
+                    totalRetosCompletados = userRetos.reduce((sum, reto) => sum + (reto.cycles_completed || 0), 0);
+                }
+                const levelInfo = getLevelInfo(user.level || 1);
+                const impact = user.environmental_impact || {bottles:0, waterLiters:0, energyKwh:0, co2Kg:0};
+                const displayName = user.name || 'Usuario Anónimo';
+                
+                content.innerHTML = `
+                    <div style="background:linear-gradient(135deg, var(--color-primary), var(--color-primary-dark)); padding:2rem; border-radius:12px; margin-bottom:2rem; color:white;">
+                        <div style="display:flex; gap:1.5rem; align-items:center;">
+                            <div style="font-size:5rem;">${displayName.charAt(0).toUpperCase()}</div>
+                            <div>
+                                <h2 style="margin:0; font-size:1.8rem;">${displayName}</h2>
+                                <div style="font-size:1.1rem; opacity:0.9; margin-top:0.5rem;">${levelInfo.name}</div>
+                            </div>
+                        </div>
+                    </div>
+            
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:1rem; margin-bottom:2rem;">
+                        <div style="background:rgba(34,197,94,0.1); padding:1rem; border-radius:10px; text-align:center;">
+                            <div style="font-size:2rem; font-weight:700; color:var(--color-primary);">${user.points || 0}</div>
+                            <div style="color:var(--color-text-light); margin-top:0.5rem;">Puntos Totales</div>
+                        </div>
+                        <div style="background:rgba(59,130,246,0.1); padding:1rem; border-radius:10px; text-align:center;">
+                            <div style="font-size:2rem; font-weight:700; color:#3b82f6;">Nv ${user.level || 1}</div>
+                            <div style="color:var(--color-text-light); margin-top:0.5rem;">Nivel Actual</div>
+                        </div>
+                        <div style="background:rgba(245,158,11,0.1); padding:1rem; border-radius:10px; text-align:center;">
+                            <div style="font-size:2rem; font-weight:700; color:#f59e0b;">${totalRetosCompletados}</div>
+                            <div style="color:var(--color-text-light); margin-top:0.5rem;">Retos Completados</div>
+                        </div>
+                    </div>
+                    
+                    <h3 style="color:var(--color-primary-dark); margin:1.5rem 0 1rem 0;">Insignias Desbloqueadas</h3>
+                    <div style="background:rgba(139,92,246,0.05); padding:1.5rem; border-radius:12px; margin-bottom:2rem;">
+                        ${user.unlocked_badges && Object.keys(user.unlocked_badges).length > 0 ? `
+                        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(80px, 1fr)); gap:1rem;">
+                            ${Object.entries(user.unlocked_badges).map(([badgeId, badgeData]) => {
+                                const badgeIcons = {
+                                    'first_challenge': '🌟',
+                                    'recycler': '♻️',
+                                    'student': '🎓',
+                                    'planter': '🌳',
+                                    'energy_saver': '⚡',
+                                    'shopper': '🛍️',
+                                    'water_saver': '💧',
+                                    'quiz_recycling': '♻️',
+                                    'quiz_mobility': '🚶',
+                                    'quiz_energy': '💡',
+                                    'quiz_reforestation': '🌳',
+                                    'quiz_composting': '🌱',
+                                    'quiz_biodiversity': '🐾',
+                                    'quiz_climate': '🌡️',
+                                    'quiz_renewable': '☀️'
+                                };
+                                const badgeNames = {
+                                    'first_challenge': 'Primer Reto',
+                                    'recycler': 'Reciclador',
+                                    'student': 'Estudiante',
+                                    'planter': 'Plantador',
+                                    'energy_saver': 'Ahorrador',
+                                    'shopper': 'Comprador',
+                                    'water_saver': 'Agua',
+                                    'quiz_recycling': 'Quiz Reciclaje',
+                                    'quiz_mobility': 'Quiz Movilidad',
+                                    'quiz_energy': 'Quiz Energía',
+                                    'quiz_reforestation': 'Quiz Reforestación',
+                                    'quiz_composting': 'Quiz Compostaje',
+                                    'quiz_biodiversity': 'Quiz Biodiversidad',
+                                    'quiz_climate': 'Quiz Clima',
+                                    'quiz_renewable': 'Quiz Renovable'
+                                };
+                                return `
+                                    <div style="background:white; padding:0.75rem; border-radius:10px; text-align:center; box-shadow:0 2px 8px rgba(0,0,0,0.1); transition:transform 0.2s;" onmouseenter="this.style.transform='scale(1.05)'" onmouseleave="this.style.transform='scale(1)'">
+                                        <div style="font-size:2.5rem; margin-bottom:0.25rem;">${badgeIcons[badgeId] || '🏅'}</div>
+                                        <div style="font-size:0.7rem; color:var(--color-text-light); font-weight:600; line-height:1.2;">${badgeNames[badgeId] || badgeId}</div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                        <div style="text-align:center; margin-top:1rem; color:var(--color-text-light); font-size:0.9rem;">
+                            Total: ${Object.keys(user.unlocked_badges).length} insignia${Object.keys(user.unlocked_badges).length !== 1 ? 's' : ''}
+                        </div>
+                        ` : '<p style="color:#9ca3af; text-align:center;">Este usuario aún no ha desbloqueado insignias.</p>'}
+                    </div>
+            
+                    <h3 style="color:var(--color-primary-dark); margin-bottom:1rem;">Impacto Ambiental</h3>
+                    <div style="display:grid; gap:1rem;">
+                        <div style="padding:0.75rem; background:rgba(34,197,94,0.05); border-radius:8px; border-left:4px solid var(--color-primary);">
+                            <span style="font-weight:600;">♻️ Reciclaje:</span> ${impact.bottles || 0} botellas plásticas
+                        </div>
+                        <div style="padding:0.75rem; background:rgba(59,130,246,0.05); border-radius:8px; border-left:4px solid #3b82f6;">
+                            <span style="font-weight:600;">💧 Agua:</span> ${impact.waterLiters || 0} litros ahorrados
+                        </div>
+                        <div style="padding:0.75rem; background:rgba(245,158,11,0.05); border-radius:8px; border-left:4px solid #f59e0b;">
+                            <span style="font-weight:600;">⚡ Energía:</span> ${impact.energyKwh || 0} kWh ahorrados
+                        </div>
+                        <div style="padding:0.75rem; background:rgba(16,185,129,0.05); border-radius:8px; border-left:4px solid #10b981;">
+                            <span style="font-weight:600;">🌍 CO₂:</span> ${(impact.co2Kg || 0).toFixed(1)} kg evitados
+                        </div>
+                    </div>
+                    
+                    <h3 style="color:var(--color-primary-dark); margin:1.5rem 0 1rem 0;">Evidencias Compartidas</h3>
+                    <div id="userEvidenciasGallery" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:1rem;">
+                        <p style="color:#6b7280; text-align:center; grid-column:1/-1;">Cargando evidencias...</p>
+                    </div>
+                `;
+                
+                // <CHANGE> Cargar evidencias del usuario después de mostrar su perfil
+                loadUserEvidencias(userId);
+        
+            } catch (error) {
+                console.error('[v0] Error cargando perfil:', error);
+                content.innerHTML = '<p style="color:#ef4444; text-align:center;">Error al cargar el perfil. Intenta de nuevo.</p>';
+            }
+        }
+
+        async function loadUserEvidencias(userId) {
+            const gallery = document.getElementById('userEvidenciasGallery');
+            if (!gallery) return;
+            
+            try {
+                const { data: evidencias, error } = await supabaseClient
+                .from('reto_evidencias')
+                .select('*')
+                .eq('user_id', userId)
+                .order('created_at', { ascending: false })
+                .limit(50);
+                
+                if (error) throw error;
+        
+                if (!evidencias || evidencias.length === 0) {
+                    gallery.innerHTML = '<p style="color:#6b7280; text-align:center; grid-column:1/-1;">Este usuario aún no ha compartido evidencias.</p>';
+                    return;
+                }
+                
+                gallery.innerHTML = '';
+                
+                evidencias.forEach(ev => {
+                    const card = document.createElement('div');
+                    card.style.cssText = 'background:white; border-radius:10px; overflow:hidden; box-shadow:0 2px 10px rgba(0,0,0,0.1); transition:transform 0.3s;';
+                    card.onmouseenter = () => card.style.transform = 'translateY(-5px)';
+                    card.onmouseleave = () => card.style.transform = 'translateY(0)';
+            
+                    const retoIcon = ['', '♻️', '🚶', '💡', '🌳', '🛍️', '💧'][ev.reto_id] || '🌱';
+                    const retoName = retoNames[ev.reto_id] || 'EcoReto';
+            
+                    card.innerHTML = `
+                        <img src="${ev.image_url}" alt="Evidencia" style="width:100%; height:180px; object-fit:cover;">
+                        <div style="padding:1rem;">
+                            <div style="display:flex; align-items:center; gap:0.5rem; margin-bottom:0.5rem;">
+                                <span style="font-size:1.25rem;">${retoIcon}</span>
+                                <span style="font-weight:600; color:var(--color-primary-dark); font-size:0.9rem;">${retoName}</span>
+                            </div>
+                            <p style="color:var(--color-text); font-size:0.85rem; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${ev.description || 'Sin descripción'}</p>
+                            <p style="color:#9ca3af; font-size:0.75rem; margin-top:0.5rem;">${new Date(ev.created_at).toLocaleDateString('es-ES')}</p>
+                        </div>
+                    `;
+                    
+                    gallery.appendChild(card);
+                });
+            
+            } catch (error) {
+                console.error('[v0] Error cargando evidencias del usuario:', error);
+                gallery.innerHTML = '<p style="color:#ef4444; text-align:center; grid-column:1/-1;">Error al cargar evidencias.</p>';
+            }
+        }
+        
+        function closeUserProfileModal() {
+            const modal = document.getElementById('userProfileModal');
+            if (modal) modal.style.display = 'none';
+        }
+        
+        function updateEnvironmentalImpact(impact) {
+            if (impact.bottles) environmentalImpact.bottles = (environmentalImpact.bottles || 0) + impact.bottles;
+            if (impact.waterLiters) environmentalImpact.waterLiters = (environmentalImpact.waterLiters || 0) + impact.waterLiters;
+            if (impact.energyKwh) environmentalImpact.energyKwh = (environmentalImpact.energyKwh || 0) + impact.energyKwh;
+            if (impact.co2Kg) environmentalImpact.co2Kg = (environmentalImpact.co2Kg || 0) + impact.co2Kg;
+
+            document.getElementById('impactBottles').textContent = `${environmentalImpact.bottles} botellas plásticas`;
+            document.getElementById('impactWater').textContent = `${environmentalImpact.waterLiters} litros de agua`;
+            document.getElementById('impactEnergy').textContent = `${environmentalImpact.energyKwh} kWh de energía`;
+            document.getElementById('impactCO2').textContent = `${(environmentalImpact.co2Kg || 0).toFixed(1)} kg de CO₂`;
+
+            saveAppState();
+        }
+
+        function updateDashboardStats() {
+            const totalPoints = safeParseInt(document.getElementById('userPoints').textContent || '0', 0);
+            document.getElementById('dashboardPoints').textContent = totalPoints;
+            
+            let totalCyclesCompleted = 0;
+            for (let id in retosData) {
+                totalCyclesCompleted += retosData[id].cyclesCompleted || 0;
+            }
+            document.getElementById('dashboardRetosCompleted').textContent = totalCyclesCompleted;
+            const userRetosElem = document.getElementById('userRetos');
+            if (userRetosElem) userRetosElem.textContent = totalCyclesCompleted;
+            document.getElementById('dashboardImpact').textContent = (environmentalImpact.co2Kg || 0).toFixed(1);
+        }
+
+        const levelNames = [
+            { level:1, name:"Semilla Verde", pointsRequired:0 },
+            { level:2, name:"Brote Ecológico", pointsRequired:100 },
+            { level:3, name:"Guardián Verde", pointsRequired:250 },
+            { level:4, name:"Protector Ambiental", pointsRequired:450 },
+            { level:5, name:"Eco Guerrero", pointsRequired:700 },
+            { level:6, name:"Defensor de la Tierra", pointsRequired:1000 },
+            { level:7, name:"Héroe Planetario", pointsRequired:1400 },
+            { level:8, name:"Guardián del Bosque", pointsRequired:1900 },
+            { level:9, name:"Maestro Ecológico", pointsRequired:2500 },
+            { level:10, name:"Leyenda Verde", pointsRequired:3200 }
+        ];
+
+        function updateUserLevel(totalPoints) {
+            totalPoints = safeParseInt(totalPoints, 0);
+            let currentLevel = levelNames[0];
+            let nextLevel = levelNames[1];
+            for (let i = levelNames.length - 1; i >= 0; i--) {
+                if (totalPoints >= levelNames[i].pointsRequired) {
+                    currentLevel = levelNames[i];
+                    nextLevel = levelNames[i+1] || levelNames[i];
+                    break;
+                }
+            }
+            document.getElementById('userLevelDisplay').textContent = `Nivel ${currentLevel.level} - ${currentLevel.name}`;
+            if (currentLevel.level < 10) {
+                const pointsInCurrentLevel = totalPoints - currentLevel.pointsRequired;
+                const pointsNeededForNext = nextLevel.pointsRequired - currentLevel.pointsRequired;
+                const progressPercent = pointsNeededForNext > 0 ? (pointsInCurrentLevel / pointsNeededForNext) * 100 : 100;
+                document.getElementById('levelProgressBar').style.width = `${Math.min(100,Math.max(0,progressPercent))}%`;
+                document.getElementById('levelProgressText').textContent = `${totalPoints}/${nextLevel.pointsRequired} puntos`;
+            } else {
+                document.getElementById('levelProgressBar').style.width = '100%';
+                document.getElementById('levelProgressText').textContent = `Nivel Máximo Alcanzado`;
+            }
+            saveAppState();
+        }
+
+        function updateStreak() {
+            const today = new Date().toDateString();
+            const lastDate = streakData.lastActiveDate;
+            if (!lastDate) {
+                streakData.currentStreak = 1;
+                streakData.lastActiveDate = today;
+            } else if (lastDate === today) {
+            } else {
+                const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+                const yesterdayStr = yesterday.toDateString();
+                if (lastDate === yesterdayStr) {
+                    streakData.currentStreak = (streakData.currentStreak || 0) + 1;
+                    streakData.lastActiveDate = today;
+                } else {
+                    streakData.currentStreak = 1;
+                    streakData.lastActiveDate = today;
+                }
+            }
+            document.getElementById('dashboardStreak').textContent = streakData.currentStreak;
+            saveAppState();
+            saveToSupabase();
+        }
+
+        function registerActivity() { updateStreak(); }
+
+        function checkStreakOnLoad() {
+            const today = new Date().toDateString();
+            const lastDate = streakData.lastActiveDate;
+            if (!lastDate) streakData.currentStreak = 0;
+            else if (lastDate === today) {}
+            else {
+                const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+                const yesterdayStr = yesterday.toDateString();
+                if (lastDate !== yesterdayStr) streakData.currentStreak = 0;
+            }
+            document.getElementById('dashboardStreak').textContent = streakData.currentStreak;
+        }
+
+        // Badges (logros)
+        (function(){
+            const badgeConditions = {
+                first_challenge: { anyReto: true },
+                recycler: { retoId: '1' },
+                planter: { retoId: '4' },
+                energy_saver: { retoId: '3' },
+                shopper: { retoId: '5' },
+                water_saver: { retoId: '6' },
+                student: { quizAny: true },
+                quiz_recycling: { quizTopic: 'recycling' },
+                quiz_mobility: { quizTopic: 'mobility' },
+                quiz_energy: { quizTopic: 'energy' },
+                quiz_reforestation: { quizTopic: 'reforestation' },
+                quiz_composting: { quizTopic: 'composting' },
+                quiz_biodiversity: { quizTopic: 'biodiversity' },
+                quiz_climate: { quizTopic: 'climate' },
+                quiz_renewable: { quizTopic: 'renewable' }
+            };
+
+            function loadBadges() {
+                try { const raw = localStorage.getItem(STORAGE_BADGES); return raw ? JSON.parse(raw) : {}; } catch(e){ return {}; }
+            }
+            function saveBadges(state) {
+                try { 
+                    localStorage.setItem(STORAGE_BADGES, JSON.stringify(state)); 
+                    try { 
+                        window.dispatchEvent(new StorageEvent('storage',{key:STORAGE_BADGES,newValue:JSON.stringify(state)})); 
+                    } catch(e){} 
+                    
+                    // Guardar también en Supabase
+                    saveToSupabase();
+                } catch(e){}
+            }
+
+            function renderAll() {
+                const state = loadBadges();
+                document.querySelectorAll('#logrosGrid .badge-card').forEach(card => {
+                    const id = card.dataset.badgeId;
+                    const unlocked = !!state[id];
+                    const statusEl = card.querySelector('.badge-status');
+                    const overlay = card.querySelector('.badge-overlay');
+                    if (unlocked) {
+                        card.classList.remove('locked'); card.classList.add('badge-unlocked');
+                        if (statusEl) statusEl.textContent = 'DESBLOQUEADO';
+                        if (overlay) overlay.style.display = 'none';
+                    } else {
+                        card.classList.add('locked'); card.classList.remove('badge-unlocked');
+                        if (statusEl) statusEl.textContent = 'BLOQUEADO';
+                        if (overlay) overlay.style.display = 'flex';
+                    }
+                });
+            }
+
+            function unlock(id) {
+                const state = loadBadges();
+                if (state[id]) return;
+                state[id] = { unlockedAt: new Date().toISOString() };
+                saveBadges(state);
+                const card = document.querySelector(`#logrosGrid .badge-card[data-badge-id="${id}"]`);
+                if (card) {
+                    card.classList.remove('locked');
+                    card.classList.add('badge-unlocked','badge-new-glow');
+                    const overlay = card.querySelector('.badge-overlay'); if (overlay) overlay.style.display = 'none';
+                    const statusEl = card.querySelector('.badge-status'); if (statusEl) statusEl.textContent = 'DESBLOQUEADO';
+                    setTimeout(()=> card.classList.remove('badge-new-glow'), 3000);
+                }
+                setTimeout(()=>{ try { const title = document.querySelector(`#logrosGrid .badge-card[data-badge-id="${id}"] .badge-title`)?.textContent || id; alert(`🏅 Insignia desbloqueada: ${title}`); } catch(e){} }, 50);
+            }
+
+            function checkConditionsAndUnlock() {
+                const state = loadBadges();
+                const completedRetoIds = new Set();
+                document.querySelectorAll('.reto-card.completed').forEach(card => {
+                    const rid = card.dataset.reto; if (rid) completedRetoIds.add(String(rid));
+                });
+                try { if (window.retosData) for (let id in window.retosData) if (window.retosData[id].current >= window.retosData[id].total) completedRetoIds.add(String(id)); } catch(e){}
+                const quizzesProgressLocal = window.quizzesProgress || {};
+                let anyQuizCompleted = false;
+                try {
+                    for (let k in quizzesProgressLocal) if (quizzesProgressLocal[k] && quizzesProgressLocal[k].completed) { anyQuizCompleted = true; break; }
+                    const uq = safeParseInt(document.getElementById('userQuizzes')?.textContent || '0', 0);
+                    if (uq > 0) anyQuizCompleted = true;
+                } catch(e){}
+                for (const [bid, cond] of Object.entries(badgeConditions)) {
+                    if (state[bid]) continue;
+                    if (cond.anyReto && completedRetoIds.size > 0) { unlock(bid); continue; }
+                    if (cond.retoId && completedRetoIds.has(String(cond.retoId))) { unlock(bid); continue; }
+                    if (cond.quizAny && anyQuizCompleted) { unlock(bid); continue; }
+                    // <CHANGE> Modificar la condición de quizzes para verificar que TODAS las preguntas sean correctas
+                    if (cond.quizTopic) {
+                        const topic = cond.quizTopic;
+                        const progress = quizzesProgressLocal[topic];
+                        // Verificar que el quiz esté completado Y que todas las respuestas sean correctas
+                        if (progress && progress.completed && progress.lastAnswered && progress.lastAnswered.every(answer => answer === 1)) { 
+                            unlock(bid); 
+                            continue; 
+                        }
+                    }
+                }
+                renderAll();
+            }
+
+            function setupObservers() {
+                const retosGrid = document.querySelector('.retos-grid');
+                if (retosGrid) {
+                    const mo = new MutationObserver((mutations)=>{
+                        for (const m of mutations) {
+                            if (m.type === 'attributes' || m.type === 'childList') { checkConditionsAndUnlock(); break; }
+                        }
+                    });
+                    mo.observe(retosGrid, { subtree:true, childList:true, attributes:true, attributeFilter:['class'] });
+                }
+                const uqElem = document.getElementById('userQuizzes');
+                if (uqElem) {
+                    const moQ = new MutationObserver(()=> checkConditionsAndUnlock());
+                    moQ.observe(uqElem, { subtree:true, characterData:true, childList:true });
+                }
+                window.addEventListener('storage', function(e){
+                    if (e.key === STORAGE_BADGES || e.key === STORAGE_APP) setTimeout(checkConditionsAndUnlock, 40);
+                });
+            }
+
+            window.addEventListener('load', () => { renderAll(); setTimeout(()=>{ checkConditionsAndUnlock(); }, 120); setupObservers(); });
+        })();
+
+        // Perfil mini-badges rendering
+        (function(){
+            const badgeOrder = [
+                { id: 'first_challenge', label: 'Primer Reto', icon: '🌟' },
+                { id: 'recycler', label: 'Reciclador', icon: '♻️' },
+                { id: 'student', label: 'Estudiante', icon: '🎓' },
+                { id: 'planter', label: 'Plantador', icon: '🌳' },
+                { id: 'energy_saver', label: 'Ahorro Energético', icon: '⚡' },
+                { id: 'shopper', label: 'Comprador Responsable', icon: '🛍️' },
+                { id: 'water_saver', label: 'Ahorrador de Agua', icon: '💧' },
+                { id: 'quiz_recycling', label: 'Quiz: Reciclaje', icon: '♻️' },
+                { id: 'quiz_mobility', label: 'Quiz: Movilidad', icon: '🚶' },
+                { id: 'quiz_energy', label: 'Quiz: Energía', icon: '💡' },
+                { id: 'quiz_reforestation', label: 'Quiz: Reforestación', icon: '🌳' },
+                { id: 'quiz_composting', label: 'Quiz: Compostaje', icon: '🌱' },
+                { id: 'quiz_biodiversity', label: 'Quiz: Biodiversidad', icon: '🐾' },
+                { id: 'quiz_climate', label: 'Quiz: Cambio Climático', icon: '🌡️' },
+                { id: 'quiz_renewable', label: 'Quiz: Renovables', icon: '☀️' }
+            ];
+            const miniContainer = document.getElementById('miniBadges');
+            const badgesUnlockedEl = document.getElementById('badgesUnlocked');
+            const badgesTotalEl = document.getElementById('badgesTotal');
+
+            let displayed = new Set();
+            let renderQueue = [];
+            let processing = false;
+
+            function readBadges(){
+                try { const raw = localStorage.getItem(STORAGE_BADGES); return raw ? JSON.parse(raw) : {}; } catch(e){ return {}; }
+            }
+
+            function setTotals(){ if (badgesTotalEl) badgesTotalEl.textContent = badgeOrder.length; }
+
+            function initialRender(){
+                setTotals();
+                const state = readBadges();
+                const unlockedIds = badgeOrder.filter(b => state[b.id]).map(b => b.id);
+                badgesUnlockedEl.textContent = unlockedIds.length;
+                unlockedIds.forEach((id, idx) => {
+                    const delay = idx * 140;
+                    setTimeout(() => appendBadgeToPerfil(id, true), delay);
+                });
+                unlockedIds.forEach(id => displayed.add(id));
+            }
+
+            function appendBadgeToPerfil(id, immediate){
+                if (!miniContainer) return;
+                const meta = badgeOrder.find(b => b.id === id);
+                if (!meta) return;
+                if (miniContainer.querySelector(`[data-badge-id="${id}"]`)) return;
+                const el = document.createElement('div');
+                el.className = 'mini-badge';
+                el.setAttribute('data-badge-id', id);
+                el.setAttribute('title', meta.label);
+                const iconEl = document.createElement('div'); iconEl.textContent = meta.icon; iconEl.style.fontSize = '1.6rem';
+                const labelEl = document.createElement('div'); labelEl.textContent = meta.label; labelEl.style.fontSize = '0.68rem'; labelEl.style.marginTop = '6px'; labelEl.style.textAlign = 'center'; labelEl.style.color = 'var(--color-text)';
+                el.appendChild(iconEl); el.appendChild(labelEl);
+                miniContainer.appendChild(el);
+                if (immediate) requestAnimationFrame(() => el.classList.add('show'));
+                else setTimeout(()=> requestAnimationFrame(()=> el.classList.add('show')), 20);
+            }
+
+            function processQueue(){
+                if (processing) return;
+                processing = true;
+                (function next(){
+                    if (renderQueue.length === 0) { processing = false; return; }
+                    const id = renderQueue.shift();
+                    appendBadgeToPerfil(id, false);
+                    displayed.add(id);
+                    const state = readBadges();
+                    const unlockedCount = badgeOrder.filter(b => state[b.id]).length;
+                    if (badgesUnlockedEl) badgesUnlockedEl.textContent = unlockedCount;
+                    setTimeout(next, 260);
+                })();
+            }
+
+            function refreshPerfilFromState(){
+                const state = readBadges();
+                badgesTotalEl && (badgesTotalEl.textContent = badgeOrder.length);
+                const unlockedIds = badgeOrder.filter(b => state[b.id]).map(b => b.id);
+                badgesUnlockedEl && (badgesUnlockedEl.textContent = unlockedIds.length);
+                const newOnes = unlockedIds.filter(id => !displayed.has(id));
+                if (newOnes.length === 0) return;
+                newOnes.forEach(id => { if (!renderQueue.includes(id)) renderQueue.push(id); });
+                processQueue();
+            }
+
+            function observeLogrosAndStorage(){
+                const grid = document.getElementById('logrosGrid');
+                if (grid) {
+                    const mo = new MutationObserver((mutations) => {
+                        for (const m of mutations) {
+                            if (m.type === 'attributes' || m.type === 'childList' || m.type === 'subtree') {
+                                clearTimeout(window.__perfilBadgeDebounce);
+                                window.__perfilBadgeDebounce = setTimeout(refreshPerfilFromState, 80);
+                                break;
+                            }
+                        }
+                    });
+                    mo.observe(grid, { subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style'] });
+                }
+                window.addEventListener('storage', function(e){
+                    if (e.key === STORAGE_BADGES) setTimeout(refreshPerfilFromState, 60);
+                });
+            }
+
+            function hookSectionOpen(){
+                const perfilNav = document.querySelector('.nav-link[data-section="perfil"]');
+                if (!perfilNav) return;
+                perfilNav.addEventListener('click', function(){
+                    setTimeout(()=> refreshPerfilFromState(), 120);
+                });
+            }
+
+            window.addEventListener('load', function(){
+                setTotals();
+                initialRender();
+                observeLogrosAndStorage();
+                hookSectionOpen();
+            });
+        })();
+
+        
+
+        // Init
+        window.addEventListener('load', async function(){
+            // <CHANGE> Verificar autenticación antes de cargar la app
+            const authUser = localStorage.getItem('eco_auth_user');
+            if (!authUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // <CHANGE> Mostrar nombre de usuario y avatar en el perfil
+            try {
+                const user = JSON.parse(authUser);
+                document.getElementById('userName').textContent = user.username;
+                // Mostrar avatar en el perfil (no en el header)
+                const avatarEl = document.getElementById('userAvatar');
+                if (avatarEl && user.avatar) {
+                    avatarEl.textContent = user.avatar;
+                }
+            } catch (e) {
+                console.error('Error parsing user:', e);
+            }
+            
+            await initUser();
+            loadAppState();
+            renderQuizTopics();
+            updateDashboardStats();
+            checkAndResetCompletedRetos();
+            updateUserLevel(safeParseInt(document.getElementById('userPoints')?.textContent || '0', 0));
+            checkStreakOnLoad();
+            await loadEvidencias();
+        });
+        // <CHANGE> Función para cerrar sesión
+        function logout() {
+            if (confirm('¿Estás seguro que deseas cerrar sesión?')) {
+                localStorage.removeItem('eco_auth_user');
+                window.location.href = 'login.html';
+            }
+        }
+    </script>
+</body>
+</html>
